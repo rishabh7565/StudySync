@@ -14,7 +14,12 @@ function getResolvedTheme(mode) {
 export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(() => {
     if (typeof window === 'undefined') return 'light';
-    return window.localStorage.getItem(STORAGE_KEY) || 'light';
+    try {
+      const value = window.localStorage.getItem(STORAGE_KEY);
+      return ['light', 'dark', 'system'].includes(value) ? value : 'light';
+    } catch {
+      return 'light';
+    }
   });
 
   const resolvedTheme = getResolvedTheme(theme);
@@ -23,7 +28,11 @@ export function ThemeProvider({ children }) {
     const root = document.documentElement;
     if (resolvedTheme === 'dark') root.classList.add('dark');
     else root.classList.remove('dark');
-    window.localStorage.setItem(STORAGE_KEY, theme);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, theme);
+    } catch {
+      // Private browsing can disable storage. Keep the in-memory selection.
+    }
   }, [theme, resolvedTheme]);
 
   useEffect(() => {
