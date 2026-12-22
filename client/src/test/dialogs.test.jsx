@@ -1,6 +1,7 @@
 import { it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import ConfirmDialog from '../components/ui/ConfirmDialog.jsx';
 import Modal from '../components/ui/Modal.jsx';
 
 it('moves focus into a named dialog and restores the launcher after closing', async () => {
@@ -44,4 +45,16 @@ it('cycles keyboard focus within the modal in both directions', async () => {
   expect(screen.getByLabelText('Close modal')).toHaveFocus();
   await user.tab();
   expect(screen.getByRole('textbox')).toHaveFocus();
+});
+
+it('prevents a pending confirmation from being dismissed or submitted twice', async () => {
+  const user = userEvent.setup();
+  const close = vi.fn(),
+    confirm = vi.fn();
+  render(<ConfirmDialog open loading onClose={close} onConfirm={confirm} />);
+  await user.keyboard('{Escape}');
+  await user.click(screen.getByLabelText('Close modal'));
+  await user.click(screen.getByText('Processing...'));
+  expect(close).not.toHaveBeenCalled();
+  expect(confirm).not.toHaveBeenCalled();
 });

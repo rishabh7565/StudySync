@@ -11,7 +11,7 @@ export default function ConfirmDialog({
   danger = true,
 }) {
   return (
-    <Modal open={open} onClose={onClose} title={title} maxWidth="max-w-md">
+    <Modal open={open} onClose={loading ? undefined : onClose} title={title} maxWidth="max-w-md">
       <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">{message}</p>
       <div className="mt-5 flex justify-end gap-2">
         <button type="button" onClick={onClose} disabled={loading} className="btn-secondary">
