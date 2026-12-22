@@ -22,3 +22,11 @@ it('keeps blank scores distinct from zero and does not clear omitted fields on e
   expect(updateAssignmentSchema.parse({ maxMarks: '0' })).toEqual({ maxMarks: 0 });
   expect(updateAssignmentSchema.safeParse({ weightage: '101' }).success).toBe(false);
 });
+
+it('requires a usable web address for a submission link', () => {
+  const valid = (submissionUrl) => updateAssignmentSchema.safeParse({ submissionUrl }).success;
+  expect(['', 'https://example.org/report.pdf', 'http://localhost:8080'].every(valid)).toBe(true);
+  expect(
+    ['https://', 'https://bad host', 'https://name@example.org', 'file:///tmp'].some(valid)
+  ).toBe(false);
+});

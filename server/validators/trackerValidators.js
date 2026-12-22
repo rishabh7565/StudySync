@@ -7,17 +7,26 @@ const safeHttpUrlSchema = z
   .string()
   .trim()
   .max(300)
-  .refine(
-    (val) => !val || /^https?:\/\//i.test(val),
-    'Submission URL must start with http:// or https://'
-  )
+  .refine((val) => {
+    if (!val) return true;
+    if (!/^https?:\/\/[^/\s]/i.test(val) || /\s/.test(val)) return false;
+    try {
+      const url = new URL(val);
+      return Boolean(url.hostname) && !url.username && !url.password;
+    } catch {
+      return false;
+    }
+  }, 'Enter a complete HTTP or HTTPS submission link without login details')
   .optional()
   .default('');
 
 function optionalScore(max) {
   return z.preprocess(
-    (value) => value == null || (typeof value === 'string' && !value.trim()) ? null : value,
-    z.union([z.number(), z.string().transform(Number)]).pipe(z.number().min(0).max(max)).nullable()
+    (value) => (value == null || (typeof value === 'string' && !value.trim()) ? null : value),
+    z
+      .union([z.number(), z.string().transform(Number)])
+      .pipe(z.number().min(0).max(max))
+      .nullable()
   );
 }
 
@@ -40,7 +49,11 @@ export const createExamSchema = z.object({
   title: z.string().trim().min(2, 'Title must be at least 2 characters').max(160),
   examType: z.enum(EXAM_TYPES).optional().default('midsem'),
   examDate: isoDateSchema,
-  startTime: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/, 'Use HH:MM format').optional().default('09:30'),
+  startTime: z
+    .string()
+    .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/, 'Use HH:MM format')
+    .optional()
+    .default('09:30'),
   durationMinutes: z.coerce.number().int().min(15).max(480).optional().default(120),
   venue: z.string().trim().max(120).optional().default(''),
   syllabusNotes: z.string().trim().max(800).optional().default(''),
