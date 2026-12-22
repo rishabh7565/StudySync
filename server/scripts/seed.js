@@ -23,7 +23,7 @@ async function seed() {
   }
 
   await connectDB(env.MONGO_URI);
-  console.log(`[Seed] Connected to MongoDB: ${env.MONGO_URI}`);
+  console.log('[Seed] Connected to MongoDB');
 
   // Remove any previous demo user records cleanly without touching other users
   const existingUser = await User.findOne({ email: DEMO_EMAIL });

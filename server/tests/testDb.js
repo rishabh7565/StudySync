@@ -40,7 +40,18 @@ function startLocalMongod(binaryPath, dbPath, port) {
   return new Promise((resolve, reject) => {
     const proc = spawn(
       binaryPath,
-      ['--dbpath', dbPath, '--port', String(port), '--bind_ip', '127.0.0.1', '--quiet'],
+      [
+        '--dbpath',
+        dbPath,
+        '--port',
+        String(port),
+        '--bind_ip',
+        '127.0.0.1',
+        '--quiet',
+        ...(process.platform === 'win32'
+          ? []
+          : ['--nounixsocket', '--wiredTigerCacheSizeGB', '0.25']),
+      ],
       { stdio: ['ignore', 'pipe', 'pipe'] }
     );
 
@@ -83,27 +94,35 @@ function startLocalMongod(binaryPath, dbPath, port) {
   });
 }
 
-export async function setupTestDB() {
-  // Prefer external test URI when explicitly supplied (e.g., GitHub Actions MongoDB service)
-  if (process.env.MONGO_URI_TEST) {
-    await connectDB(process.env.MONGO_URI_TEST);
-    return;
+export async function setupTestDB({ isolated = false } = {}) {
+  if (!isolated && process.env.MONGO_URI_TEST) {
+    const uri = process.env.MONGO_URI_TEST;
+    if (!/^mongodb:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/studysync(_ci)?_test$/.test(uri)) {
+      throw new Error('Use a dedicated local studysync_test or studysync_ci_test database.');
+    }
+    await connectDB(uri);
+    return uri;
   }
-
   const binaryPath = findLocalMongodBinary();
-  if (!binaryPath) {
-    await connectDB('mongodb://127.0.0.1:27017/studysync_test');
-    return;
+  if (!binaryPath && !isolated) {
+    const uri = 'mongodb://127.0.0.1:27017/studysync_test';
+    await connectDB(uri);
+    return uri;
   }
 
   const port = await findFreePort();
   tempDbDir = fs.mkdtempSync(path.join(os.tmpdir(), 'studysync-test-mongo-'));
-  mongodProcess = await startLocalMongod(binaryPath, tempDbDir, port);
-  await connectDB(`mongodb://127.0.0.1:${port}/studysync_test`);
+  mongodProcess = await startLocalMongod(binaryPath || 'mongod', tempDbDir, port);
+  const uri = `mongodb://127.0.0.1:${port}/studysync_test`;
+  await connectDB(uri);
+  return uri;
 }
 
 export async function clearTestDB() {
   if (mongoose.connection.readyState !== 1) return;
+  if (!['studysync_test', 'studysync_ci_test'].includes(mongoose.connection.name)) {
+    throw new Error('Refusing to clear a non-test database.');
+  }
   const collections = await mongoose.connection.db.collections();
   await Promise.all(collections.map((collection) => collection.deleteMany({})));
 }
@@ -111,15 +130,17 @@ export async function clearTestDB() {
 export async function teardownTestDB() {
   await disconnectDB();
   if (mongodProcess) {
-    mongodProcess.kill('SIGTERM');
-    await new Promise((resolve) => {
-      mongodProcess.once('exit', resolve);
-      setTimeout(resolve, 4000);
-    });
+    if (mongodProcess.exitCode === null && mongodProcess.signalCode === null) {
+      await new Promise((resolve) => {
+        mongodProcess.once('exit', resolve);
+        mongodProcess.kill('SIGTERM');
+        setTimeout(() => mongodProcess?.kill('SIGKILL'), 5000).unref();
+      });
+    }
     mongodProcess = null;
   }
   if (tempDbDir && fs.existsSync(tempDbDir)) {
-    fs.rmSync(tempDbDir, { recursive: true, force: true });
+    fs.rmSync(tempDbDir, { recursive: true, force: true, maxRetries: 4 });
     tempDbDir = null;
   }
 }
