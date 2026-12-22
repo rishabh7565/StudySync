@@ -47,4 +47,11 @@ describe('Record integrity', () => {
     expect(new Set(res.map((r) => r.body.data.session._id)).size).toBe(1);
     expect((await agent.get('/api/sessions')).body.data.summary.totalMinutes).toBe(25);
   });
+  it('returns validation errors for bad history filters', async () => {
+    const agent = request.agent(app);
+    await registerAndLogin(agent);
+    for (const query of ['subjectId=invalid', 'limit=1.5', 'limit=0', 'limit=201'])
+      await agent.get('/api/sessions?' + query).expect(400);
+    await agent.get('/api/sessions?limit=30&subjectId=all').expect(200);
+  });
 });
