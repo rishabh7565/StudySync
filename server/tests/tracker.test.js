@@ -7,6 +7,41 @@ import { registerAndLogin } from './helpers.js';
 const app = createApp();
 
 describe('Schedules, Sessions, Assignments, Exams, Notes & Analytics API', () => {
+  it('counts each miss once and keeps the planning range when rebuilding', async () => {
+    const agent = request.agent(app);
+    const { csrfToken } = await registerAndLogin(agent);
+    const post = (path, body) =>
+      agent
+        .post('/api/' + path)
+        .set('X-CSRF-Token', csrfToken)
+        .send(body);
+    const weekStartDate = '2026-12-21';
+    const plan = { weekStartDate, today: '2026-12-22' };
+    await post('tasks', {
+      title: 'Practice AVL',
+      estimatedMinutes: 60,
+      dueDate: '2026-12-23',
+    }).expect(201);
+    const gen = await post('schedules/generate', { ...plan, days: 3, dailyCapMinutes: 30 }).expect(
+      200
+    );
+    const slots = gen.body.data.schedule.slots;
+    expect(slots.map((s) => s.date)).toEqual(['2026-12-22', '2026-12-23']);
+    const edit = (payload) =>
+      agent
+        .patch('/api/schedules/' + weekStartDate + '/slots/' + slots[0].slotId)
+        .set('X-CSRF-Token', csrfToken)
+        .send(payload);
+    await edit({ date: '2026-12-24' }).expect(400);
+    await edit({ date: '2026-02-31' }).expect(400);
+    await edit({ status: 'missed' }).expect(200);
+    const updated = await post('schedules/reschedule', plan).expect(200);
+    expect(updated.body.data.meta.dailyCapMinutes).toBe(30);
+    expect(updated.body.data.meta.daysPlanned).toBe(3);
+    expect((await agent.get('/api/tasks')).body.data.tasks[0].missedCount).toBe(1);
+    await post('schedules/reschedule', { weekStartDate, today: '2026-12-24' }).expect(400);
+  });
+
   beforeAll(async () => {
     await setupTestDB();
   });
@@ -17,6 +52,23 @@ describe('Schedules, Sessions, Assignments, Exams, Notes & Analytics API', () =>
 
   afterAll(async () => {
     await teardownTestDB();
+  });
+
+  it('records separate manual sessions when no retry key is supplied', async () => {
+    const agent = request.agent(app);
+    const { csrfToken } = await registerAndLogin(agent);
+    const submit = () =>
+      agent
+        .post('/api/sessions')
+        .set('X-CSRF-Token', csrfToken)
+        .send({ mode: 'manual', durationMinutes: 15 })
+        .expect(201);
+    const first = await submit();
+    const second = await submit();
+    expect(first.body.data.session.clientSessionId).not.toBe(
+      second.body.data.session.clientSessionId
+    );
+    expect((await agent.get('/api/sessions')).body.data.summary.totalMinutes).toBe(30);
   });
 
   it('prevents duplicate Pomodoro session saves via clientSessionId', async () => {
@@ -53,22 +105,19 @@ describe('Schedules, Sessions, Assignments, Exams, Notes & Analytics API', () =>
       .send({ name: 'Computer Networks', code: 'CS304', difficulty: 4 });
     const subId = sub.body.data.subject._id;
 
-    await agent
-      .post('/api/tasks')
-      .set('X-CSRF-Token', csrfToken)
-      .send({
-        subjectId: subId,
-        title: 'TCP Congestion Control',
-        type: 'chapter',
-        priority: 'high',
-        estimatedMinutes: 120,
-        dueDate: '2026-12-26T00:00:00.000Z',
-      });
+    await agent.post('/api/tasks').set('X-CSRF-Token', csrfToken).send({
+      subjectId: subId,
+      title: 'TCP Congestion Control',
+      type: 'chapter',
+      priority: 'high',
+      estimatedMinutes: 120,
+      dueDate: '2026-12-26T00:00:00.000Z',
+    });
 
     const gen = await agent
       .post('/api/schedules/generate')
       .set('X-CSRF-Token', csrfToken)
-      .send({ weekStartDate: '2026-12-21', dailyCapMinutes: 180 });
+      .send({ weekStartDate: '2026-12-21', today: '2026-12-21', dailyCapMinutes: 180 });
     expect(gen.status).toBe(200);
     const slots = gen.body.data.schedule.slots;
     expect(slots.length).toBeGreaterThanOrEqual(2);
@@ -93,9 +142,11 @@ describe('Schedules, Sessions, Assignments, Exams, Notes & Analytics API', () =>
     const regen = await agent
       .post('/api/schedules/generate')
       .set('X-CSRF-Token', csrfToken)
-      .send({ weekStartDate: '2026-12-21', dailyCapMinutes: 180 });
+      .send({ weekStartDate: '2026-12-21', today: '2026-12-21', dailyCapMinutes: 180 });
     expect(regen.status).toBe(200);
-    expect(regen.body.data.schedule.slots.some((s) => s.slotId === slots[0].slotId && s.locked)).toBe(true);
+    expect(
+      regen.body.data.schedule.slots.some((s) => s.slotId === slots[0].slotId && s.locked)
+    ).toBe(true);
   });
 
   it('handles assignments, exams, notes CRUD, dashboard stats, analytics and CSV neutralization', async () => {
@@ -149,15 +200,12 @@ describe('Schedules, Sessions, Assignments, Exams, Notes & Analytics API', () =>
     expect(noteSearch.body.data.notes.length).toBe(1);
 
     // Log session containing CSV formula payload to test sanitization
-    await agent
-      .post('/api/sessions')
-      .set('X-CSRF-Token', csrfToken)
-      .send({
-        subjectId: subId,
-        mode: 'manual',
-        durationMinutes: 60,
-        notes: '=SUM(A1:A2)',
-      });
+    await agent.post('/api/sessions').set('X-CSRF-Token', csrfToken).send({
+      subjectId: subId,
+      mode: 'manual',
+      durationMinutes: 60,
+      notes: '=SUM(A1:A2)',
+    });
 
     const dash = await agent.get('/api/dashboard');
     expect(dash.status).toBe(200);
