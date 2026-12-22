@@ -122,10 +122,12 @@ export async function getAnalyticsReport(userId, { from, to } = {}) {
       { $sort: { _id: 1 } },
     ]),
     Subject.find({ userId }).select('name code color difficulty').lean(),
-    Topic.find({ userId }).select('subjectId completed completedAt').lean(),
-    Task.find({ userId }).select('status createdAt completedAt estimatedMinutes priority').lean(),
-    Assignment.find({ userId }).select('status dueDate').lean(),
-    Schedule.find({ userId }).select('slots weekStartDate').lean(),
+    Topic.find({ userId }).select('completed -_id').lean(),
+    Task.find({ userId }).select('status createdAt completedAt -_id').lean(),
+    Assignment.find({ userId }).select('status -_id').lean(),
+    Schedule.find({ userId, slots: { $elemMatch: { date: { $gte: startKey, $lte: endKey } } } })
+      .select('slots.date slots.durationMinutes')
+      .lean(),
     StudySession.aggregate([
       { $match: { userId } },
       { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$endedAt' } } } },
