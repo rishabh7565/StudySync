@@ -54,4 +54,17 @@ describe('Record integrity', () => {
       await agent.get('/api/sessions?' + query).expect(400);
     await agent.get('/api/sessions?limit=30&subjectId=all').expect(200);
   });
+  it('checks both charts and exports for impossible or truncated ranges', async () => {
+    const agent = request.agent(app);
+    await registerAndLogin(agent);
+    for (const url of ['/api/analytics', '/api/analytics/export/csv']) {
+      for (const query of [
+        'from=2027-02-29',
+        'from=2027-01-02&to=2027-01-01',
+        'from=2028-01-01&to=2029-01-01',
+      ])
+        await agent.get(url + '?' + query).expect(400);
+      await agent.get(url + '?from=2028-01-01&to=2028-12-31').expect(200);
+    }
+  });
 });
