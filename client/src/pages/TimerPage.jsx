@@ -32,6 +32,7 @@ export default function TimerPage() {
   const [tasks, setTasks] = useState([]);
   const [history, setHistory] = useState([]);
   const [summary, setSummary] = useState({ todayMinutes: 0, todaySessions: 0, totalMinutes: 0 });
+  const [savingManual, setSavingManual] = useState(false);
   const [customInput, setCustomInput] = useState(45);
   const [manualOpen, setManualOpen] = useState(false);
   const [manualForm, setManualForm] = useState({ subjectId: '', durationMinutes: 30, notes: '' });
@@ -47,8 +48,14 @@ export default function TimerPage() {
   }, [toast]);
 
   useEffect(() => {
-    subjectApi.list().then(setSubjects).catch(() => {});
-    taskApi.list({ filter: 'active' }).then((r) => setTasks(r.tasks || [])).catch(() => {});
+    subjectApi
+      .list()
+      .then(setSubjects)
+      .catch(() => {});
+    taskApi
+      .list({ filter: 'active' })
+      .then((r) => setTasks(r.tasks || []))
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -65,6 +72,8 @@ export default function TimerPage() {
 
   const handleManualLog = async (e) => {
     e.preventDefault();
+    if (savingManual) return;
+    setSavingManual(true);
     try {
       await sessionApi.create({
         subjectId: manualForm.subjectId || null,
@@ -79,6 +88,8 @@ export default function TimerPage() {
       loadHistory();
     } catch (err) {
       toast.error(extractApiError(err));
+    } finally {
+      setSavingManual(false);
     }
   };
 
@@ -365,7 +376,7 @@ export default function TimerPage() {
       {/* Manual log modal */}
       <Modal
         open={manualOpen}
-        onClose={() => setManualOpen(false)}
+        onClose={savingManual ? undefined : () => setManualOpen(false)}
         title="Log Manual Study Session"
         maxWidth="max-w-md"
       >
@@ -394,6 +405,7 @@ export default function TimerPage() {
             </label>
             <input
               id="man-mins"
+              required
               type="number"
               min="1"
               max="600"
@@ -416,11 +428,16 @@ export default function TimerPage() {
             />
           </div>
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setManualOpen(false)} className="btn-secondary">
+            <button
+              type="button"
+              disabled={savingManual}
+              onClick={() => setManualOpen(false)}
+              className="btn-secondary"
+            >
               Cancel
             </button>
-            <button type="submit" className="btn-primary">
-              Save Session
+            <button type="submit" disabled={savingManual} className="btn-primary">
+              {savingManual ? 'Saving...' : 'Save Session'}
             </button>
           </div>
         </form>
