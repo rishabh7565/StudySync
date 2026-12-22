@@ -46,8 +46,8 @@ export const scheduleApi = {
   get: (weekStartDate) =>
     api.get('/schedules', { params: { weekStartDate } }).then((r) => r.data.data),
   generate: (payload) => api.post('/schedules/generate', payload).then((r) => r.data.data),
-  reschedule: (weekStartDate) =>
-    api.post('/schedules/reschedule', { weekStartDate }).then((r) => r.data.data),
+  reschedule: (weekStartDate, today) =>
+    api.post('/schedules/reschedule', { weekStartDate, today }).then((r) => r.data.data),
   updateSlot: (weekStartDate, slotId, payload) =>
     api.patch(`/schedules/${weekStartDate}/slots/${slotId}`, payload).then((r) => r.data.data),
 };

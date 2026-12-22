@@ -27,6 +27,7 @@ import {
   formatHHMM,
   formatMinutes,
   getMondayDateKey,
+  getLocalDateKey,
 } from '../utils/formatters.js';
 
 function hhmmToMinutes(str) {
@@ -99,6 +100,7 @@ export default function SchedulerPage() {
       const res = await scheduleApi.generate({
         weekStartDate: weekStart,
         days: 7,
+        today: getLocalDateKey(),
         dailyCapMinutes: Number(config.dailyCapMinutes),
         preferredStartHour: Number(config.preferredStartHour),
         preferredEndHour: Number(config.preferredEndHour),
@@ -119,7 +121,7 @@ export default function SchedulerPage() {
   const handleReschedule = async () => {
     setRescheduling(true);
     try {
-      const res = await scheduleApi.reschedule(weekStart);
+      const res = await scheduleApi.reschedule(weekStart, getLocalDateKey());
       setSchedule(res.schedule);
       toast.success('Incomplete and missed tasks rescheduled.');
     } catch (err) {
