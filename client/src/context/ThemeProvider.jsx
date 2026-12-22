@@ -22,7 +22,8 @@ export function ThemeProvider({ children }) {
     }
   });
 
-  const resolvedTheme = getResolvedTheme(theme);
+  const [systemTheme, setSystemTheme] = useState(() => getResolvedTheme('system'));
+  const resolvedTheme = theme === 'system' ? systemTheme : theme;
 
   useEffect(() => {
     const root = document.documentElement;
@@ -38,11 +39,8 @@ export function ThemeProvider({ children }) {
   useEffect(() => {
     if (theme !== 'system' || !window.matchMedia) return undefined;
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const handler = () => {
-      const root = document.documentElement;
-      if (mq.matches) root.classList.add('dark');
-      else root.classList.remove('dark');
-    };
+    const handler = () => setSystemTheme(mq.matches ? 'dark' : 'light');
+    handler();
     mq.addEventListener('change', handler);
     return () => mq.removeEventListener('change', handler);
   }, [theme]);
