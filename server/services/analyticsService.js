@@ -74,6 +74,7 @@ export async function getAnalyticsReport(userId, { from, to } = {}) {
     tasks,
     assignments,
     schedules,
+    activeDays,
     completedTasksInRange,
   ] = await Promise.all([
     StudySession.aggregate([
@@ -125,6 +126,10 @@ export async function getAnalyticsReport(userId, { from, to } = {}) {
     Task.find({ userId }).select('status createdAt completedAt estimatedMinutes priority').lean(),
     Assignment.find({ userId }).select('status dueDate').lean(),
     Schedule.find({ userId }).select('slots weekStartDate').lean(),
+    StudySession.aggregate([
+      { $match: { userId } },
+      { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$endedAt' } } } },
+    ]),
     Task.aggregate([
       {
         $match: {
@@ -247,9 +252,7 @@ export async function getAnalyticsReport(userId, { from, to } = {}) {
   }
 
   // Overall study consistency & streak (all dates with study sessions)
-  const allActiveDates = new Set(
-    (await StudySession.find({ userId }).select('endedAt').lean()).map((s) => toDateKey(s.endedAt))
-  );
+  const allActiveDates = new Set(activeDays.map(day => day._id));
   const streaks = calculateStreaks(allActiveDates, new Date());
 
   // Academic summary stats
