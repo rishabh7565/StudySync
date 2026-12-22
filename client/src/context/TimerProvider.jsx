@@ -39,7 +39,24 @@ function loadSavedState(storageKey) {
   try {
     const raw = window.localStorage.getItem(storageKey);
     if (!raw) return null;
-    return JSON.parse(raw);
+    const state = JSON.parse(raw);
+    if (!state || !Object.hasOwn(DEFAULT_DURATIONS, state.mode)) return null;
+    if (
+      !Number.isInteger(state.durationMinutes) ||
+      state.durationMinutes < 1 ||
+      state.durationMinutes > 180
+    )
+      return null;
+    if (
+      !Number.isInteger(state.remainingSeconds) ||
+      state.remainingSeconds < 0 ||
+      state.remainingSeconds > state.durationMinutes * 60
+    )
+      return null;
+    if (typeof state.notes !== 'string' || state.notes.length > 400) return null;
+    if (state.isRunning && (!Number.isFinite(state.endTimestamp) || !state.startedAt)) return null;
+    if (state.startedAt && !Number.isFinite(Date.parse(state.startedAt))) return null;
+    return state;
   } catch {
     return null;
   }
@@ -147,7 +164,7 @@ export function TimerProvider({ children }) {
 
     const isStudyMode = mode === 'focus' || mode === 'custom';
     if (isStudyMode && isAuthenticated) {
-      const ended = new Date();
+      const ended = new Date(endTimestamp || Date.now());
       const started = startedAt
         ? new Date(startedAt)
         : new Date(ended.getTime() - durationMinutes * 60 * 1000);
@@ -180,6 +197,7 @@ export function TimerProvider({ children }) {
     finishingRef.current = false;
   }, [
     mode,
+    endTimestamp,
     soundEnabled,
     preferences,
     isAuthenticated,
