@@ -73,3 +73,35 @@ test('blocks reversed periods and downloads the selected CSV', async ({ page }) 
   expect(csv).toContain('Duration (Minutes)');
   expect(csv.split('\n').length).toBeGreaterThan(1);
 });
+
+test('opens every study section at desktop and phone widths without overflow', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('response', (response) => {
+    if (response.url().includes('/api/') && response.status() >= 400) errors.push(response.url());
+  });
+  const sections = {
+    dashboard: 'Welcome back, Aarav',
+    subjects: 'Subjects & Syllabus',
+    backlogs: 'Backlog Management',
+    scheduler: 'Smart Study Scheduler',
+    timer: 'Pomodoro Study Timer',
+    tracker: 'Assignments & Exam Tracker',
+    settings: 'Settings',
+    analytics: 'Analytics & Reports',
+    notes: 'Markdown Study Notes',
+  };
+  for (const [path, heading] of Object.entries(sections)) {
+    await page.goto('/' + path);
+    await expect(page.locator('h2').filter({ hasText: heading }).first()).toBeVisible();
+    for (const width of [1366, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth), {
+          message: path + ' at ' + width,
+        })
+        .toBeLessThanOrEqual(2);
+    }
+  }
+  expect(errors).toEqual([]);
+});
