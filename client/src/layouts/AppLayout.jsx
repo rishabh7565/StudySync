@@ -41,7 +41,7 @@ const NAV_ITEMS = [
 ];
 
 export default function AppLayout() {
-  const { user, logout, updatePreferences } = useAuth();
+  const { user, preferences, logout, updatePreferences } = useAuth();
   const { resolvedTheme, toggleTheme } = useTheme();
   const { isRunning, remainingSeconds, mode } = useTimer();
   const toast = useToast();
@@ -53,6 +53,7 @@ export default function AppLayout() {
   const menuTrigger = useRef(null);
   const bellTrigger = useRef(null);
   const [bellOpen, setBellOpen] = useState(false);
+  const remindersEnabled = preferences?.notifications?.deadlines !== false;
   const [deadlines, setDeadlines] = useState([]);
 
   useEffect(() => {
@@ -61,6 +62,10 @@ export default function AppLayout() {
   }, [location.pathname]);
 
   useEffect(() => {
+    if (!remindersEnabled) {
+      setDeadlines([]);
+      return undefined;
+    }
     let active = true;
     dashboardApi
       .getSummary()
@@ -73,7 +78,7 @@ export default function AppLayout() {
     return () => {
       active = false;
     };
-  }, [location.pathname]);
+  }, [location.pathname, remindersEnabled]);
 
   useEffect(() => {
     if (!mobileOpen && !bellOpen) return undefined;
@@ -216,7 +221,10 @@ export default function AppLayout() {
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100">
-      <a href="#study-content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-white focus:p-3 focus:text-brand-700">
+      <a
+        href="#study-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-white focus:p-3 focus:text-brand-700"
+      >
         Skip to study content
       </a>
       {/* Desktop Sidebar */}
@@ -260,9 +268,14 @@ export default function AppLayout() {
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => { setBellOpen(false); setMobileOpen(true); }}
+              onClick={() => {
+                setBellOpen(false);
+                setMobileOpen(true);
+              }}
               className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 lg:hidden"
-              aria-label="Open navigation menu" ref={menuTrigger} aria-expanded={mobileOpen}
+              aria-label="Open navigation menu"
+              ref={menuTrigger}
+              aria-expanded={mobileOpen}
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -289,7 +302,9 @@ export default function AppLayout() {
                 type="button"
                 onClick={() => setBellOpen((o) => !o)}
                 className="relative rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-                aria-label="Deadline reminders" ref={bellTrigger} aria-expanded={bellOpen}
+                aria-label="Deadline reminders"
+                ref={bellTrigger}
+                aria-expanded={bellOpen}
               >
                 <Bell className="h-4 w-4" />
                 {urgentDeadlines.length > 0 && (
@@ -313,7 +328,9 @@ export default function AppLayout() {
                   </div>
                   {urgentDeadlines.length === 0 ? (
                     <p className="py-4 text-center text-xs text-slate-500 dark:text-slate-400">
-                      No urgent deadlines in the next 7 days.
+                      {remindersEnabled
+                        ? 'No urgent deadlines in the next 7 days.'
+                        : 'Deadline reminders are off. Enable them in Settings.'}
                     </p>
                   ) : (
                     <ul className="max-h-64 space-y-1.5 overflow-y-auto">
@@ -364,7 +381,11 @@ export default function AppLayout() {
           </div>
         </header>
 
-        <main id="study-content" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
+        <main
+          id="study-content"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6"
+        >
           <motion.div
             key={location.pathname}
             initial={{ opacity: 0, y: 6 }}
