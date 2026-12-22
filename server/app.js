@@ -89,7 +89,10 @@ export function createApp({ mountRoutes } = {}) {
   });
 
   // Apply global API rate limiting
-  app.use('/api', apiLimiter);
+  app.use('/api', (_req, res, next) => {
+    res.set('Cache-Control', 'private, no-store');
+    next();
+  }, apiLimiter);
 
   app.use('/api/auth', authRoutes);
   app.use('/api/preferences', preferenceRoutes);

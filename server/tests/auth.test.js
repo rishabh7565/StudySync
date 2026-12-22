@@ -174,3 +174,8 @@ describe('Authentication & Preferences API', () => {
     });
   });
 });
+
+it('keeps personal API responses out of the browser cache', async () => {
+  const response = await request(app).get('/api/auth/me').expect(401);
+  expect(response.headers['cache-control']).toContain('no-store');
+});
