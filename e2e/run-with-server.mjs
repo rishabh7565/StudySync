@@ -1,108 +1,58 @@
-import { spawn } from 'child_process';
-import fs from 'fs';
-import net from 'net';
-import os from 'os';
-import path from 'path';
-import { createApp } from '../server/app.js';
-import { connectDB, disconnectDB } from '../server/config/db.js';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { randomBytes } from 'node:crypto';
+import { createServer } from 'node:http';
+import { setupTestDB, teardownTestDB } from '../server/tests/testDb.js';
 
-const PORT = 5055;
-const MONGOD = 'C:\\Program Files\\MongoDB\\Server\\9.0\\bin\\mongod.exe';
-
-function findFreePort() {
-  return new Promise((resolve, reject) => {
-    const s = net.createServer();
-    s.listen(0, '127.0.0.1', () => {
-      const { port } = s.address();
-      s.close(() => resolve(port));
-    });
-    s.on('error', reject);
+async function run(args, env = {}) {
+  const child = spawn(process.execPath, args, {
+    stdio: 'inherit',
+    env: { ...process.env, ...env },
   });
+  const [code] = await once(child, 'exit');
+  if (code !== 0) throw new Error(`${args[0]} failed with exit code ${code}`);
 }
 
-function startMongod(dbPath, port) {
-  return new Promise((resolve, reject) => {
-    const proc = spawn(
-      MONGOD,
-      ['--dbpath', dbPath, '--port', String(port), '--bind_ip', '127.0.0.1', '--quiet'],
-      { stdio: ['ignore', 'pipe', 'pipe'] }
-    );
-    const onData = (chunk) => {
-      if (/waiting for connections/i.test(chunk.toString())) resolve(proc);
-    };
-    proc.stdout.on('data', onData);
-    proc.stderr.on('data', onData);
-    proc.on('error', reject);
+const server = createServer();
+try {
+  const uri = await setupTestDB({ isolated: true });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  Object.assign(process.env, {
+    MONGO_URI: uri,
+    CLIENT_URL: origin,
+    NODE_ENV: 'production',
+    JWT_SECRET: randomBytes(48).toString('hex'),
+    COOKIE_SECURE: 'false',
+    COOKIE_SAME_SITE: 'lax',
   });
-}
-
-function runCommand(cmd, args, env) {
-  return new Promise((resolve) => {
-    const proc = spawn(cmd, args, {
-      stdio: 'inherit',
-      env: { ...process.env, ...env },
-      shell: true,
-    });
-    proc.on('exit', (code) => resolve(code ?? 1));
-  });
-}
-
-async function main() {
-  const mongoPort = await findFreePort();
-  const dbPath = fs.mkdtempSync(path.join(os.tmpdir(), 'studysync-e2e-mongo-'));
-  const mongoUri = `mongodb://127.0.0.1:${mongoPort}/studysync_e2e`;
-
-  process.env.NODE_ENV = 'production';
-  process.env.PORT = String(PORT);
-  process.env.MONGO_URI = mongoUri;
-  process.env.COOKIE_SECURE = 'false';
-  process.env.CLIENT_URL = `http://127.0.0.1:${PORT}`;
-  process.env.JWT_SECRET = 'e2e-verification-secret-minimum-32-characters-long';
-
-  const mongod = await startMongod(dbPath, mongoPort);
-  let server = null;
-  let exitCode = 1;
-
-  try {
-    console.log(`[E2E] MongoDB ready on port ${mongoPort}`);
-    const seedCode = await runCommand('node', ['server/scripts/seed.js'], {
-      NODE_ENV: 'development',
-      MONGO_URI: mongoUri,
-      JWT_SECRET: process.env.JWT_SECRET,
-    });
-    if (seedCode !== 0) throw new Error(`Seed failed with code ${seedCode}`);
-
-    await connectDB(mongoUri);
-    const app = createApp();
-    await new Promise((resolve) => {
-      server = app.listen(PORT, '127.0.0.1', resolve);
-    });
-    console.log(`[E2E] Production server serving client/dist at http://127.0.0.1:${PORT}`);
-
-    const healthRes = await fetch(`http://127.0.0.1:${PORT}/api/health`);
-    const healthJson = await healthRes.json();
-    console.log('[E2E] Health probe:', JSON.stringify(healthJson));
-
-    exitCode = await runCommand('npx', ['playwright', 'test'], {
-      E2E_BASE_URL: `http://127.0.0.1:${PORT}`,
-    });
-  } finally {
-    if (server) {
-      await new Promise((resolve) => server.close(resolve));
-    }
-    await disconnectDB();
-    mongod.kill('SIGTERM');
-    await new Promise((resolve) => {
-      mongod.once('exit', resolve);
-      setTimeout(resolve, 4000);
-    });
-    fs.rmSync(dbPath, { recursive: true, force: true });
+  await run(['server/scripts/seed.js'], { NODE_ENV: 'development' });
+  // Read settings only after the isolated DB and ephemeral port are known.
+  const { createApp } = await import('../server/app.js');
+  server.on('request', createApp());
+  const health = await fetch(origin + '/api/health');
+  if (!health.ok || (await health.json()).database !== 'connected') {
+    throw new Error('StudySync health check failed');
   }
-
-  process.exit(exitCode);
+  if (process.argv.includes('--demo')) {
+    const url = origin + '/login';
+    console.log('\nStudySync demo ready at ' + url);
+    console.log('Sign in with demo@studysync.app and DemoUser123');
+    console.log('This temporary demo resets when you stop it. Press Ctrl+C to close.');
+    if (process.platform === 'win32') {
+      const open = spawn('explorer.exe', [url], { stdio: 'ignore' });
+      open.on('error', () => console.log('Open the link above in your browser.'));
+      open.unref();
+    }
+    await new Promise((stop) => {
+      process.once('SIGINT', stop);
+      process.once('SIGTERM', stop);
+    });
+  } else {
+    await run(['node_modules/@playwright/test/cli.js', 'test'], { E2E_BASE_URL: origin });
+  }
+} finally {
+  if (server.listening) await new Promise((resolve) => server.close(resolve));
+  await teardownTestDB();
 }
-
-main().catch((err) => {
-  console.error('[E2E] Failed:', err);
-  process.exit(1);
-});

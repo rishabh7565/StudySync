@@ -110,7 +110,14 @@ export function createApp({ mountRoutes } = {}) {
   // Serve built React frontend in single-service production deployment
   const clientDistPath = path.resolve(__dirname, '../client/dist');
   if (fs.existsSync(clientDistPath)) {
-    app.use(express.static(clientDistPath, { maxAge: env.isProduction ? '7d' : 0 }));
+    app.use(
+      express.static(clientDistPath, {
+        maxAge: env.isProduction ? '7d' : 0,
+        setHeaders(res, file) {
+          if (file.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
+        },
+      })
+    );
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/api/')) return next();
       return res.sendFile(path.join(clientDistPath, 'index.html'));
