@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -50,6 +50,8 @@ export default function AppLayout() {
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuTrigger = useRef(null);
+  const bellTrigger = useRef(null);
   const [bellOpen, setBellOpen] = useState(false);
   const [deadlines, setDeadlines] = useState([]);
 
@@ -72,6 +74,22 @@ export default function AppLayout() {
       active = false;
     };
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen && !bellOpen) return undefined;
+    const dismiss = (event) => {
+      if (event.key !== 'Escape') return;
+      if (mobileOpen) {
+        setMobileOpen(false);
+        menuTrigger.current?.focus();
+      } else {
+        setBellOpen(false);
+        bellTrigger.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', dismiss);
+    return () => document.removeEventListener('keydown', dismiss);
+  }, [mobileOpen, bellOpen]);
 
   const urgentDeadlines = deadlines.filter((d) => d.daysRemaining <= 7);
 
@@ -242,9 +260,9 @@ export default function AppLayout() {
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => setMobileOpen(true)}
+              onClick={() => { setBellOpen(false); setMobileOpen(true); }}
               className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 lg:hidden"
-              aria-label="Open navigation menu"
+              aria-label="Open navigation menu" ref={menuTrigger} aria-expanded={mobileOpen}
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -271,7 +289,7 @@ export default function AppLayout() {
                 type="button"
                 onClick={() => setBellOpen((o) => !o)}
                 className="relative rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-                aria-label="Deadline reminders"
+                aria-label="Deadline reminders" ref={bellTrigger} aria-expanded={bellOpen}
               >
                 <Bell className="h-4 w-4" />
                 {urgentDeadlines.length > 0 && (
@@ -280,7 +298,7 @@ export default function AppLayout() {
               </button>
 
               {bellOpen && (
-                <div className="card absolute right-0 top-11 z-40 w-80 p-3 shadow-xl">
+                <div className="card absolute right-0 top-11 z-40 w-80 max-w-[calc(100vw-6rem)] p-3 shadow-xl">
                   <div className="mb-2 flex items-center justify-between">
                     <span className="text-xs font-semibold text-slate-900 dark:text-white">
                       Upcoming Deadlines (7d)
