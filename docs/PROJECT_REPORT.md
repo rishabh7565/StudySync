@@ -74,7 +74,7 @@ StudySync provides:
 
 ## 9. Software & Hardware Requirements
 
-- **Software:** Node.js ≥ 20 (developed on `v25.6.1`), npm ≥ 10 (`11.9.0`), MongoDB ≥ 7 (tested locally on `9.0`), Git (`2.51.2`), modern Chromium/Firefox/Edge browser.
+- **Software:** Node.js ≥ 20 (developed on `v25.6.1`), npm ≥ 10 (`11.9.0`), MongoDB ≥ 7 (verified on `7.0.14`), Git (`2.51.2`), modern Chromium/Firefox/Edge browser.
 - **Hardware:** Standard student laptop (4 GB RAM minimum, 8 GB recommended for dev + MongoDB + browser).
 
 ## 10. System Architecture
@@ -117,11 +117,11 @@ Full formula, data structures, pseudocode steps, and `O(S + T log T + C · D · 
 
 ## 15. Testing
 
-Real test execution results across unit, component, integration (real MongoDB 9.0), and E2E suites are documented honestly in [TESTING_REPORT.md](TESTING_REPORT.md).
+Unit, component, MongoDB integration and browser results appear in [TESTING_REPORT.md](TESTING_REPORT.md).
 
 ## 16. Results
 
-The application builds cleanly (`npm run build`), passes ESLint with `0 errors`, passes all backend and frontend automated test suites, and persists all data reliably across page refreshes in MongoDB. *(Live deployment URL will be added after external Render/Atlas deployment is completed by the repository owner.)*
+The application builds cleanly (`npm run build`), passes ESLint with `0 errors`, passes all backend and frontend automated test suites, and retains the tested subject and login state across refreshes. *(Live deployment URL will be added after external Render/Atlas deployment is completed by the repository owner.)*
 
 ## 17. Limitations
 

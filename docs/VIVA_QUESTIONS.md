@@ -44,7 +44,7 @@ Concise, viva-ready answers mixing clear English and simple Hinglish explanation
     A compound unique index: two different students can both have `CS201`, but the same student cannot create duplicate `CS201` subjects.
 
 12. **What is a sparse unique index? Where did you use it?**  
-    On `StudySession`: `{ userId: 1, clientSessionId: 1 }` with `sparse: true`. Sessions without `clientSessionId` are ignored by the uniqueness check, while timer sessions with the same `clientSessionId` can never be duplicated.
+    On `StudySession`: `{ userId: 1, clientSessionId: 1 }` with `sparse: true`. The pair must be unique for each student. The API creates an ID when one is missing because userId alone can cause a sparse compound index to include the record.
 
 13. **What happens if a user deletes a Subject?**  
     Child `Topic` records belonging to that subject are deleted, while `Task`, `Assignment`, `Exam`, `Note`, and `StudySession` records keep existing with `subjectId: null` so logged study history is never lost.
@@ -121,7 +121,7 @@ Concise, viva-ready answers mixing clear English and simple Hinglish explanation
     Two half-open intervals `[startA, endA)` and `[startB, endB)` overlap iff `startA < endB && startB < endA`.
 
 35. **How does task splitting work?**  
-    If duration > `maxSessionMinutes` (default 90), `splitDurationIntoChunks` divides it into balanced chunks rounded to 5-minute increments, enforcing `minSessionMinutes` (25 min) so no awkward 5-minute fragments appear.
+    Use the smallest of the daily cap, available window and session limit. Divide the duration by that limit, round the number of blocks up and distribute spare minutes evenly. For 91 minutes and a 60-minute limit the blocks are 46 and 45 minutes.
 
 36. **How are manually locked slots preserved on regeneration?**  
     Locked and already-completed slots are inserted into their day buckets *before* the greedy loop runs, and their durations are subtracted from remaining day capacity and remaining task minutes.
@@ -133,7 +133,7 @@ Concise, viva-ready answers mixing clear English and simple Hinglish explanation
     Time: `O(S + T log T + C · D · L)` where `S`=subjects/topics/exams, `T`=tasks, `C`=chunks, `D`=days (default 7), `L`=slots/day. Space: `O(S + T + C + D · L)`.
 
 39. **Why is it a greedy heuristic and not globally optimal?**  
-    It commits the highest-priority task's chunks to the earliest open gap without backtracking. That guarantees fast predictable schedules (`<5ms`) and lets users lock/move blocks manually if they prefer another trade-off.
+    It commits the highest-priority task's chunks to the earliest open gap without backtracking. A later task may then lack a suitable gap. Moving and locking a block lets the student change the result.
 
 ---
 
@@ -171,7 +171,7 @@ Concise, viva-ready answers mixing clear English and simple Hinglish explanation
 ### F. Testing, Git & Deployment (49–55)
 
 49. **What testing pyramid did you implement?**  
-    Unit tests (scheduler Max-Heap, scoring, splitting, overlap, client formatters), Component tests (React Testing Library on Login/Register validation and safe Markdown XSS stripping), API Integration tests (Supertest against real MongoDB 9.0), and Playwright E2E workflow tests.
+    Unit tests (scheduler Max-Heap, scoring, splitting, overlap, client formatters), Component tests (React Testing Library on Login/Register validation and safe Markdown XSS stripping), API Integration tests (Supertest against a real local MongoDB instance), and Playwright E2E workflow tests.
 
 50. **How do your backend integration tests run without mocking MongoDB?**  
     `server/tests/testDb.js` connects to `MONGO_URI_TEST` in CI (GitHub Actions `mongo:7` service container) or automatically launches a temporary local `mongod.exe` process on an ephemeral port locally, wiping collections between tests.

@@ -1,10 +1,10 @@
 # StudySync — College Submission Checklist
 
-Use this honest checklist before your final evaluation. Items requiring your own external accounts (GitHub push, MongoDB Atlas, Render live URL) remain unchecked until you complete them.
+Feature ticks indicate implementation. For the exact tests and their limits, see [the verification report](TESTING_REPORT.md).
 
 ## Technical & Feature Requirements
 - [x] Full MERN stack (MongoDB, Express.js, React.js, Node.js)
-- [x] Real frontend ↔ backend REST API integration (zero fake data)
+- [x] React and Express exchange REST requests using MongoDB records
 - [x] Registration, login, logout, HTTP-only JWT cookie, CSRF double-submit token
 - [x] Per-user data isolation verified by automated integration tests
 - [x] Profile update, password change, typed `DELETE` account cascade deletion
@@ -22,13 +22,13 @@ Use this honest checklist before your final evaluation. Items requiring your own
 ## Code Quality, Testing & CI
 - [x] ESLint flat config (`0 errors`)
 - [x] Prettier config present
-- [x] Backend unit & integration tests executed against real MongoDB 9.0 (`24/24 passed`)
+- [x] Backend unit and integration tests with MongoDB 7.0.14 (`29/29 passed`)
 - [x] Frontend Vitest + React Testing Library tests executed (`6/6 passed`)
-- [ ] Playwright E2E test verified *(update after run)*
+- [x] Playwright Chromium workflow verified with a local database
 - [x] Production Vite build (`npm run build`) succeeded
 - [x] GitHub Actions CI workflow (`.github/workflows/ci.yml`) configured
 - [x] Postman collection (`docs/StudySync.postman_collection.json`) included
-- [x] Zero secrets committed (`.env` gitignored; `.env.example` provided)
+- [ ] Review the local Git history and staged files for secrets before publication
 
 ## Documentation & Viva Preparation
 - [x] `README.md` with architecture & ER Mermaid diagrams
@@ -46,9 +46,9 @@ Use this honest checklist before your final evaluation. Items requiring your own
 - [x] `docs/DEMO_SCRIPT.md` (5-minute live evaluation script)
 
 ## External Account Actions (Manual Student Steps)
-- [ ] Verify Git global email includes `.com` (or GitHub noreply email)
+- [ ] Verify the repository author email is linked to the intended GitHub account
 - [ ] Create GitHub repository and push `main` branch (`git push -u origin main`)
-- [ ] Confirm ≥ 50 genuine commits appear on GitHub default branch (target 60–70)
+- [ ] Confirm ≥ 50 genuine commits appear on GitHub default branch
 - [ ] Confirm GitHub Actions CI passes on GitHub
 - [ ] Create free MongoDB Atlas cluster & copy `MONGO_URI`
 - [ ] Deploy on Render free web service using `render.yaml`
