@@ -7,6 +7,12 @@ import { registerAndLogin } from './helpers.js';
 const app = createApp();
 
 describe('Record integrity', () => {
+  beforeAll(async () => {
+    await setupTestDB();
+  });
+  beforeEach(clearTestDB);
+  afterAll(teardownTestDB);
+
   it('does not count a session with reversed timestamps', async () => {
     const agent = request.agent(app);
     const { csrfToken } = await registerAndLogin(agent);
