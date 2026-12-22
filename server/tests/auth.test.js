@@ -160,4 +160,17 @@ describe('Authentication & Preferences API', () => {
     const afterDel = await agent.get('/api/auth/me');
     expect(afterDel.status).toBe(401);
   });
+  it('preserves sibling options while saving changes from Settings', async () => {
+    const agent = request.agent(app);
+    const { csrfToken } = await registerAndLogin(agent);
+    const save = (body) =>
+      agent.patch('/api/preferences').set('X-CSRF-Token', csrfToken).send(body).expect(200);
+    await save({ notifications: { sound: false }, pomodoro: { focusMinutes: 35 } });
+    await save({ notifications: { deadlines: false }, pomodoro: { shortBreakMinutes: 7 } });
+    const { body } = await agent.get('/api/preferences').expect(200);
+    expect(body.data.preferences).toMatchObject({
+      notifications: { sound: false, deadlines: false, dailySummary: true },
+      pomodoro: { focusMinutes: 35, shortBreakMinutes: 7, longBreakMinutes: 15 },
+    });
+  });
 });

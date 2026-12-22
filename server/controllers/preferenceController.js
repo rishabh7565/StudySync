@@ -45,14 +45,14 @@ export const updatePreferences = asyncHandler(async (req, res) => {
 
   if (notifications) {
     preferences.notifications = {
-      ...preferences.notifications.toObject(),
+      ...preferences.toObject().notifications,
       ...notifications,
     };
   }
 
   if (pomodoro) {
     preferences.pomodoro = {
-      ...preferences.pomodoro.toObject(),
+      ...preferences.toObject().pomodoro,
       ...pomodoro,
     };
   }
