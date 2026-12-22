@@ -4,7 +4,7 @@ Deploy Express and the built React client together. This keeps the web interface
 
 ## 1. Verify the original Git folder
 
-Use the original local repository after applying the update. A ZIP omits Git history. In Command Prompt run these checks inside the repository.
+The prepared release includes its own Git repository. Keep the hidden `.git` folder and extract into a new location. The two earlier source archives omit the original Git history. Keep any separate Windows repository intact. Run the following checks inside the prepared StudySync folder.
 
 ```sh
 git status --short

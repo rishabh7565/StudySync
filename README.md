@@ -1,7 +1,7 @@
 # StudySync
 
 **Live deployment** · Pending verification  
-**GitHub repository** · Pending publication
+**GitHub destination** · [rishabh7565/StudySync](https://github.com/rishabh7565/StudySync)
 
 StudySync turns a student's backlog into a weekly study plan. It uses deadlines, exams, syllabus progress, difficulty, user priority and missed sessions to decide what should come first. Each block shows how it earned its score.
 
@@ -90,7 +90,7 @@ The [database guide](docs/DATABASE_DESIGN.md) also covers assignments, exams and
 | `npm run test:e2e` | Builds and runs the full browser workflow using a temporary database |
 | `npm start` | Starts Express with the current environment and existing client build |
 
-Tests clear the dedicated local test database. Reserve `studysync_test` and `studysync_ci_test` for tests only. For the browser test use installed Chrome or Edge on Windows, set `CHROME_PATH` to a Chromium executable, or run `npx playwright install chromium` first. The test refreshes screenshots in `docs/screenshots`.
+Tests clear the dedicated local test database. Reserve `studysync_test` and `studysync_ci_test` for tests only. For the browser test use installed Chrome or Edge on Windows, set `CHROME_PATH` to a Chromium executable, or run `npx playwright install chromium` first. Screenshots go into `test-results/screenshots`. Set `UPDATE_SCREENSHOTS=1` only when refreshing the documentation images.
 
 [Testing report](docs/TESTING_REPORT.md) · [API reference](docs/API_DOCUMENTATION.md) · [Architecture](docs/SYSTEM_ARCHITECTURE.md) · [Algorithm](docs/ALGORITHM_EXPLANATION.md)
 
@@ -98,4 +98,8 @@ Tests clear the dedicated local test database. Reserve `studysync_test` and `stu
 
 [Project synopsis](docs/PROJECT_SYNOPSIS.md) · [Report](docs/PROJECT_REPORT.md) · [English and Hinglish walkthrough](docs/PROJECT_EXPLANATION.md) · [55 viva questions](docs/VIVA_QUESTIONS.md) · [Five-minute demo](docs/DEMO_SCRIPT.md)
 
-Follow the [deployment guide](docs/DEPLOYMENT_GUIDE.md) and [submission checklist](docs/SUBMISSION_CHECKLIST.md). Replace both pending entries above with verified URLs before submitting. Confirm the default branch includes at least 50 meaningful development commits.
+Follow the [deployment guide](docs/DEPLOYMENT_GUIDE.md) and [submission checklist](docs/SUBMISSION_CHECKLIST.md). Verify the GitHub destination and add the live deployment link above before submitting.
+
+## Source history
+
+This repository starts with a source import. The supplied archives omitted the original Git history. The first commit imports the original source and the next 14 apply the saved verification changes. The remaining 45 contain further fixes, tests, performance improvements, CI configuration and documentation. The commit log records this work on the saved copies. See [the development record](DEVELOPMENT_LOG.md) for the details.

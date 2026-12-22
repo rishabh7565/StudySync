@@ -22,13 +22,13 @@ Feature ticks indicate implementation. For the exact tests and their limits, see
 ## Code Quality, Testing & CI
 - [x] ESLint flat config (`0 errors`)
 - [x] Prettier config present
-- [x] Backend unit and integration tests with MongoDB 7.0.14 (`29/29 passed`)
-- [x] Frontend Vitest + React Testing Library tests executed (`6/6 passed`)
+- [x] Backend unit and integration tests with MongoDB 7.0.14 (`49/49 passed`)
+- [x] Frontend Vitest + React Testing Library tests executed (`13/13 passed`)
 - [x] Playwright Chromium workflow verified with a local database
 - [x] Production Vite build (`npm run build`) succeeded
 - [x] GitHub Actions CI workflow (`.github/workflows/ci.yml`) configured
 - [x] Postman collection (`docs/StudySync.postman_collection.json`) included
-- [ ] Review the local Git history and staged files for secrets before publication
+- [x] Check the imported source and changes for common credential patterns and accidental environment files
 
 ## Documentation & Viva Preparation
 - [x] `README.md` with architecture & ER Mermaid diagrams
@@ -46,7 +46,7 @@ Feature ticks indicate implementation. For the exact tests and their limits, see
 - [x] `docs/DEMO_SCRIPT.md` (5-minute live evaluation script)
 
 ## External Account Actions (Manual Student Steps)
-- [ ] Verify the repository author email is linked to the intended GitHub account
+- [ ] Confirm the course accepts an imported baseline and assistant-authored changes. Check the GitHub attribution before submission.
 - [ ] Create GitHub repository and push `main` branch (`git push -u origin main`)
 - [ ] Confirm ≥ 50 genuine commits appear on GitHub default branch
 - [ ] Confirm GitHub Actions CI passes on GitHub

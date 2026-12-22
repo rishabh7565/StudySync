@@ -1,24 +1,30 @@
 # StudySync verification · 22 December 2026
 
-**36 automated tests passed.** The browser workflow counts as one test. Lint, compilation and demo startup are separate checks.
+**68 automated tests passed on a fresh clone.** The run used the three committed lockfiles and temporary local MongoDB databases. ESLint and the production build also passed. The release documentation was updated after the run.
 
 | Check | Result | What was exercised |
 | --- | --- | --- |
 | ESLint | 0 errors, 0 warnings | Express source, backend tests, client source and client tests |
 | Scheduler | 13/13 | Max-heap, scores, overlaps, locks, overload, capacity and minute totals |
-| Authentication | 7/7 | Account lifecycle, cookies, validation and preferences |
+| Authentication | 9/9 | Account lifecycle, cookies, validation and preferences |
 | Subjects and tasks | 3/3 | Topic progress, backlog updates and ownership checks |
 | Tracking and analytics | 6/6 | Sessions, schedule edits, reminders, notes, reporting and CSV |
-| React and helper tests | 6/6 | Login and registration validation, Markdown rendering and formatters |
+| Record integrity | 7/7 | Concurrent timer saves, session filters, reporting boundaries, ownership and schedule preferences |
+| Input validation | 4/4 | Assignment scores and URLs, exam times and calendar dates |
+| Trends and CSV | 5/5 | Streaks, backlog totals, quoting and formula handling |
+| HTTP errors | 2/2 | Invalid JSON and oversized bodies |
+| React and helper tests | 13/13 | Login and registration, Markdown, calendar formatting, theme and dialog accessibility |
 | Production build | Passed | Vite generated the client and vendor bundles |
-| Chromium workflow | 1/1 | See the journey below |
-| Deployment rehearsal | Passed locally | Clean server runtime dependencies, client build, Express login page and connected health response |
+| Chromium workflows | 6/6 | Student workflows and layout checks in UTC and Asia/Kolkata |
+| Local demo | Passed | Express served the production build and the health endpoint confirmed a connected database |
 
 ## Browser journey
 
 A temporary MongoDB instance was seeded with fictional student data. Chromium opened the landing page, logged in, refreshed the dashboard, inspected a scheduler score and loaded analytics. The test checked dark mode, restored a running timer and its goal after a refresh, navigated via the mobile menu and checked the dashboard width at 390 × 844. It then logged out, registered a second student, checked the timer field was empty and created a subject that survived a reload.
 
 [Dashboard](screenshots/dashboard-light.png) · [Scheduler](screenshots/scheduler.png) · [Mobile view](screenshots/dashboard-mobile.png)
+
+Five additional browser scenarios checked saving preferences, recording a manual session, finding a saved Markdown note, preventing invalid CSV exports and opening all nine study sections at 1,366 and 390 pixels wide. The layout test checks horizontal overflow, uncaught page errors and failed API responses. The browser tests share a disposable demo account and run sequentially.
 
 ## Regression examples
 

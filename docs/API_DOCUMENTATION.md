@@ -125,3 +125,10 @@ Generate and reschedule accept an optional `today` field in YYYY-MM-DD format fo
 | --- | --- | --- | --- |
 | `GET` | `/api/analytics?from=YYYY-MM-DD&to=YYYY-MM-DD` | Required | Aggregated daily/weekly/monthly trends, planned vs actual, subject distribution, backlog trend, 112-day heatmap, streaks. |
 | `GET` | `/api/analytics/export/csv?from=&to=` | Required | Download RFC-4180 CSV with spreadsheet formula-injection neutralization. |
+
+## Validation rules
+
+- Supply real calendar dates as `YYYY-MM-DD` or full ISO timestamps with a timezone for date-time inputs. Exam start times range from `00:00` through `23:59`.
+- Keep blank grades empty. Zero is an explicit score. Submission links accept HTTP or HTTPS URLs without embedded sign-in details.
+- Session history accepts an optional integer limit from 1 to 200 and a subject ID or `all`. Session end times cannot precede their start times. Reuse the same client session ID when retrying a save.
+- Report and CSV queries accept calendar keys in `from` and `to`. Omit unused parameters. The period includes both dates and can span up to 366 days.
