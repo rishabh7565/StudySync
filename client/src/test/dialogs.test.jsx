@@ -33,7 +33,7 @@ it('cycles keyboard focus within the modal in both directions', async () => {
   render(
     <>
       <button>Outside</button>
-      <Modal open title="Edit">
+      <Modal open title="Edit" onClose={vi.fn()}>
         <input />
         <button>Save</button>
       </Modal>
@@ -57,4 +57,19 @@ it('prevents a pending confirmation from being dismissed or submitted twice', as
   await user.click(screen.getByText('Processing...'));
   expect(close).not.toHaveBeenCalled();
   expect(confirm).not.toHaveBeenCalled();
+});
+
+it('skips disabled close controls for dialogs awaiting a result', async () => {
+  const user = userEvent.setup();
+  render(
+    <Modal open title="Pending">
+      <input />
+      <button>Retry</button>
+    </Modal>
+  );
+  expect(screen.getByLabelText('Close modal')).toBeDisabled();
+  await user.tab();
+  expect(screen.getByRole('textbox')).toHaveFocus();
+  await user.tab({ shift: true });
+  expect(screen.getByText('Retry')).toHaveFocus();
 });
