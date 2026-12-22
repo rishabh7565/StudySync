@@ -57,6 +57,8 @@ export default function RegisterPage() {
           </label>
           <input
             id="name"
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={errors.name ? 'name-error' : undefined}
             type="text"
             placeholder="Rishabh Patel"
             className="input-field"
@@ -66,7 +68,9 @@ export default function RegisterPage() {
             })}
           />
           {errors.name && (
-            <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.name.message}</p>
+            <p id="name-error" className="mt-1 text-xs text-red-600 dark:text-red-400">
+              {errors.name.message}
+            </p>
           )}
         </div>
 
@@ -76,6 +80,8 @@ export default function RegisterPage() {
           </label>
           <input
             id="email"
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? 'email-error' : undefined}
             type="email"
             autoComplete="email"
             placeholder="you@college.edu"
@@ -89,7 +95,9 @@ export default function RegisterPage() {
             })}
           />
           {errors.email && (
-            <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.email.message}</p>
+            <p id="email-error" className="mt-1 text-xs text-red-600 dark:text-red-400">
+              {errors.email.message}
+            </p>
           )}
         </div>
 
@@ -100,6 +108,8 @@ export default function RegisterPage() {
           <div className="relative">
             <input
               id="password"
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={errors.password ? 'password-error' : undefined}
               type={showPassword ? 'text' : 'password'}
               autoComplete="new-password"
               placeholder="At least 8 characters with letters & numbers"
@@ -122,7 +132,9 @@ export default function RegisterPage() {
             </button>
           </div>
           {errors.password && (
-            <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.password.message}</p>
+            <p id="password-error" className="mt-1 text-xs text-red-600 dark:text-red-400">
+              {errors.password.message}
+            </p>
           )}
         </div>
 
@@ -161,7 +173,10 @@ export default function RegisterPage() {
 
       <p className="mt-5 text-center text-xs text-slate-500 dark:text-slate-400">
         Already have an account?{' '}
-        <Link to="/login" className="font-semibold text-brand-600 hover:underline dark:text-brand-400">
+        <Link
+          to="/login"
+          className="font-semibold text-brand-600 hover:underline dark:text-brand-400"
+        >
           Sign in
         </Link>
       </p>

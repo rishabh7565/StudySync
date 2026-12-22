@@ -59,6 +59,8 @@ export default function LoginPage() {
           </label>
           <input
             id="email"
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? 'email-error' : undefined}
             type="email"
             autoComplete="email"
             placeholder="you@college.edu"
@@ -72,7 +74,9 @@ export default function LoginPage() {
             })}
           />
           {errors.email && (
-            <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.email.message}</p>
+            <p id="email-error" className="mt-1 text-xs text-red-600 dark:text-red-400">
+              {errors.email.message}
+            </p>
           )}
         </div>
 
@@ -83,6 +87,8 @@ export default function LoginPage() {
           <div className="relative">
             <input
               id="password"
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={errors.password ? 'password-error' : undefined}
               type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
               placeholder="Enter your password"
@@ -99,7 +105,9 @@ export default function LoginPage() {
             </button>
           </div>
           {errors.password && (
-            <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors.password.message}</p>
+            <p id="password-error" className="mt-1 text-xs text-red-600 dark:text-red-400">
+              {errors.password.message}
+            </p>
           )}
         </div>
 
@@ -111,7 +119,10 @@ export default function LoginPage() {
 
       <p className="mt-5 text-center text-xs text-slate-500 dark:text-slate-400">
         New to StudySync?{' '}
-        <Link to="/register" className="font-semibold text-brand-600 hover:underline dark:text-brand-400">
+        <Link
+          to="/register"
+          className="font-semibold text-brand-600 hover:underline dark:text-brand-400"
+        >
           Create an account
         </Link>
       </p>

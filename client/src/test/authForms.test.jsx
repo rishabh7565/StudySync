@@ -35,6 +35,10 @@ describe('Auth forms validation', () => {
     await user.click(screen.getByRole('button', { name: /sign in/i }));
     expect(await screen.findByText(/email address is required/i)).toBeInTheDocument();
     expect(await screen.findByText(/password is required/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/email address/i)).toHaveAccessibleDescription(
+      /email address is required/i
+    );
+    expect(screen.getByLabelText(/^password$/i)).toBeInvalid();
   });
 
   it('rejects weak password without numbers in RegisterPage', async () => {
