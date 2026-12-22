@@ -26,3 +26,22 @@ it('moves focus into a named dialog and restores the launcher after closing', as
   rerender(view(false));
   expect(trigger).toHaveFocus();
 });
+
+it('cycles keyboard focus within the modal in both directions', async () => {
+  const user = userEvent.setup();
+  render(
+    <>
+      <button>Outside</button>
+      <Modal open title="Edit">
+        <input />
+        <button>Save</button>
+      </Modal>
+    </>
+  );
+  await user.tab({ shift: true });
+  expect(screen.getByText('Save')).toHaveFocus();
+  await user.tab();
+  expect(screen.getByLabelText('Close modal')).toHaveFocus();
+  await user.tab();
+  expect(screen.getByRole('textbox')).toHaveFocus();
+});

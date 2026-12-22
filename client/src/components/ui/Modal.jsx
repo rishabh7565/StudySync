@@ -28,6 +28,19 @@ export default function Modal({
     if (!open) return undefined;
     const onKeyDown = (e) => {
       if (e.key === 'Escape') onClose?.();
+      if (e.key !== 'Tab') return;
+      const elements = Array.from(
+        dialog.current.querySelectorAll(
+          'a[href],button:enabled,input:enabled:not([type="hidden"]),select:enabled,textarea:enabled,[tabindex="0"]'
+        )
+      ).filter((el) => el.tabIndex >= 0 && !el.closest('[hidden]'));
+      const first = elements[0] || dialog.current;
+      const last = elements.at(-1) || dialog.current;
+      const current = document.activeElement;
+      if (current === dialog.current || current === (e.shiftKey ? first : last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
