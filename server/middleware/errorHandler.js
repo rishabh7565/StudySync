@@ -10,6 +10,16 @@ export function errorHandler(err, _req, res, _next) {
   let message = err.message || 'Internal server error';
   let details = err.details || null;
 
+  if (err.type === 'entity.parse.failed') {
+    statusCode = 400;
+    message = 'Send a valid JSON request body.';
+    details = null;
+  } else if (err.type === 'entity.too.large') {
+    statusCode = 413;
+    message = 'Request body exceeds the 1 MB limit.';
+    details = null;
+  }
+
   // Mongoose duplicate key error
   if (err.code === 11000) {
     statusCode = 409;
