@@ -2,8 +2,12 @@ import { expect, test } from '@playwright/test';
 import path from 'path';
 import fs from 'fs';
 
-const SCREENSHOT_DIR = path.resolve(process.cwd(), 'docs', 'screenshots');
-fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+const SCREENSHOT_DIR = path.resolve(
+  process.cwd(),
+  process.env.UPDATE_SCREENSHOTS === '1' ? 'docs' : 'test-results',
+  'screenshots'
+);
+test.beforeAll(() => fs.mkdirSync(SCREENSHOT_DIR, { recursive: true }));
 
 test.describe('StudySync Full-Stack E2E Workflows', () => {
   test('registers, logs in, verifies persistence, captures real screenshots, and checks mobile layout', async ({
