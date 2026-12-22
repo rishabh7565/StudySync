@@ -33,7 +33,7 @@ export const createExamSchema = z.object({
   title: z.string().trim().min(2, 'Title must be at least 2 characters').max(160),
   examType: z.enum(EXAM_TYPES).optional().default('midsem'),
   examDate: isoDateSchema,
-  startTime: z.string().regex(/^\d{2}:\d{2}$/, 'Use HH:MM format').optional().default('09:30'),
+  startTime: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/, 'Use HH:MM format').optional().default('09:30'),
   durationMinutes: z.coerce.number().int().min(15).max(480).optional().default(120),
   venue: z.string().trim().max(120).optional().default(''),
   syllabusNotes: z.string().trim().max(800).optional().default(''),
