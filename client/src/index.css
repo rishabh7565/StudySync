@@ -1,0 +1,118 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #f8fafc;
+    color: #0f172a;
+  }
+
+  html.dark body {
+    background-color: #0f172a;
+    color: #f1f5f9;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #4f46e5;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-slate-200/80 bg-white shadow-subtle dark:border-slate-800 dark:bg-slate-900/90;
+  }
+
+  .card-muted {
+    @apply rounded-xl border border-slate-200/70 bg-slate-50/80 dark:border-slate-800 dark:bg-slate-800/40;
+  }
+
+  .input-field {
+    @apply w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/15 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-brand-400;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700/80;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .label {
+    @apply mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300;
+  }
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.28);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.45);
+}
+
+/* Markdown preview typography */
+.markdown-body h1 {
+  @apply mb-3 mt-1 text-xl font-semibold text-slate-900 dark:text-white;
+}
+.markdown-body h2 {
+  @apply mb-2 mt-4 text-base font-semibold text-slate-900 dark:text-white;
+}
+.markdown-body h3 {
+  @apply mb-1.5 mt-3 text-sm font-semibold text-slate-800 dark:text-slate-100;
+}
+.markdown-body p {
+  @apply mb-2.5 text-sm leading-6 text-slate-700 dark:text-slate-300;
+}
+.markdown-body ul {
+  @apply mb-3 list-disc space-y-1 pl-5 text-sm text-slate-700 dark:text-slate-300;
+}
+.markdown-body ol {
+  @apply mb-3 list-decimal space-y-1 pl-5 text-sm text-slate-700 dark:text-slate-300;
+}
+.markdown-body code {
+  @apply rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-brand-700 dark:bg-slate-800 dark:text-brand-200;
+}
+.markdown-body pre {
+  @apply mb-3 overflow-x-auto rounded-lg bg-slate-900 p-3 font-mono text-xs text-slate-100;
+}
+.markdown-body pre code {
+  @apply bg-transparent p-0 text-slate-100;
+}
+.markdown-body blockquote {
+  @apply mb-3 border-l-4 border-brand-500 bg-brand-50/50 px-3 py-2 text-sm text-slate-700 dark:bg-brand-950/30 dark:text-slate-300;
+}
+.markdown-body table {
+  @apply mb-3 w-full border-collapse text-left text-xs;
+}
+.markdown-body th {
+  @apply border border-slate-200 bg-slate-100 px-2.5 py-1.5 font-semibold dark:border-slate-700 dark:bg-slate-800;
+}
+.markdown-body td {
+  @apply border border-slate-200 px-2.5 py-1.5 dark:border-slate-700;
+}
+.markdown-body a {
+  @apply text-brand-600 underline hover:text-brand-700 dark:text-brand-400;
+}

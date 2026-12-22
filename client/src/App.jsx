@@ -1,0 +1,68 @@
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import ErrorBoundary from './components/ui/ErrorBoundary.jsx';
+import { ThemeProvider } from './context/ThemeContext.jsx';
+import { ToastProvider } from './context/ToastContext.jsx';
+import { AuthProvider } from './context/AuthContext.jsx';
+import { TimerProvider } from './context/TimerContext.jsx';
+import { GuestRoute, ProtectedRoute } from './routes/ProtectedRoute.jsx';
+import AppLayout from './layouts/AppLayout.jsx';
+import AuthLayout from './layouts/AuthLayout.jsx';
+
+import LandingPage from './pages/LandingPage.jsx';
+import LoginPage from './pages/LoginPage.jsx';
+import RegisterPage from './pages/RegisterPage.jsx';
+import DashboardPage from './pages/DashboardPage.jsx';
+import SubjectsPage from './pages/SubjectsPage.jsx';
+import SubjectDetailPage from './pages/SubjectDetailPage.jsx';
+import BacklogsPage from './pages/BacklogsPage.jsx';
+import SchedulerPage from './pages/SchedulerPage.jsx';
+import TimerPage from './pages/TimerPage.jsx';
+import TrackerPage from './pages/TrackerPage.jsx';
+import AnalyticsPage from './pages/AnalyticsPage.jsx';
+import NotesPage from './pages/NotesPage.jsx';
+import SettingsPage from './pages/SettingsPage.jsx';
+import NotFoundPage from './pages/NotFoundPage.jsx';
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <ThemeProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <TimerProvider>
+              <BrowserRouter>
+                <Routes>
+                  <Route path="/" element={<LandingPage />} />
+
+                  <Route element={<GuestRoute />}>
+                    <Route element={<AuthLayout />}>
+                      <Route path="/login" element={<LoginPage />} />
+                      <Route path="/register" element={<RegisterPage />} />
+                    </Route>
+                  </Route>
+
+                  <Route element={<ProtectedRoute />}>
+                    <Route element={<AppLayout />}>
+                      <Route path="/dashboard" element={<DashboardPage />} />
+                      <Route path="/subjects" element={<SubjectsPage />} />
+                      <Route path="/subjects/:id" element={<SubjectDetailPage />} />
+                      <Route path="/backlogs" element={<BacklogsPage />} />
+                      <Route path="/scheduler" element={<SchedulerPage />} />
+                      <Route path="/timer" element={<TimerPage />} />
+                      <Route path="/tracker" element={<TrackerPage />} />
+                      <Route path="/analytics" element={<AnalyticsPage />} />
+                      <Route path="/notes" element={<NotesPage />} />
+                      <Route path="/settings" element={<SettingsPage />} />
+                    </Route>
+                  </Route>
+
+                  <Route path="*" element={<NotFoundPage />} />
+                </Routes>
+              </BrowserRouter>
+            </TimerProvider>
+          </AuthProvider>
+        </ToastProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
+  );
+}

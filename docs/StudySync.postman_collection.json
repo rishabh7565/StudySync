@@ -1,0 +1,184 @@
+{
+  "info": {
+    "name": "StudySync API Collection",
+    "description": "REST API collection for StudySync (Smart Academic and Backlog Management System). Run Login or Register first — cookies are stored automatically by Postman, and copy data.csrfToken into the csrfToken collection variable for POST/PATCH/DELETE requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "csrfToken", "value": "" },
+    { "key": "subjectId", "value": "" },
+    { "key": "taskId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Check API Health",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.csrfToken) pm.collectionVariables.set('csrfToken', json.data.csrfToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Student\",\n  \"email\": \"postman-demo@example.com\",\n  \"password\": \"StudySync123\",\n  \"university\": \"Demo Engineering College\",\n  \"semester\": \"Semester 4\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.csrfToken) pm.collectionVariables.set('csrfToken', json.data.csrfToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo@studysync.app\",\n  \"password\": \"DemoUser123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" }
+        },
+        {
+          "name": "Logout",
+          "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout" }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard & Analytics",
+      "item": [
+        { "name": "Get Dashboard Summary", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard" } },
+        { "name": "Get Analytics Report", "request": { "method": "GET", "url": "{{baseUrl}}/analytics" } },
+        { "name": "Export Study Records CSV", "request": { "method": "GET", "url": "{{baseUrl}}/analytics/export/csv" } }
+      ]
+    },
+    {
+      "name": "Subjects & Backlogs",
+      "item": [
+        { "name": "List Subjects", "request": { "method": "GET", "url": "{{baseUrl}}/subjects" } },
+        {
+          "name": "Create Subject",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.subject?._id) pm.collectionVariables.set('subjectId', json.data.subject._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Compiler Design\",\n  \"code\": \"CS310\",\n  \"difficulty\": 4,\n  \"credits\": 4,\n  \"color\": \"#4F46E5\"\n}"
+            },
+            "url": "{{baseUrl}}/subjects"
+          }
+        },
+        { "name": "List Overdue Backlogs", "request": { "method": "GET", "url": "{{baseUrl}}/tasks?filter=overdue" } },
+        {
+          "name": "Create Backlog Task",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subjectId\": \"{{subjectId}}\",\n  \"title\": \"Revise LL(1) Parsing Tables\",\n  \"type\": \"chapter\",\n  \"priority\": \"high\",\n  \"estimatedMinutes\": 90,\n  \"dueDate\": \"2026-12-28T00:00:00.000Z\"\n}"
+            },
+            "url": "{{baseUrl}}/tasks"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Smart Scheduler",
+      "item": [
+        { "name": "Get Weekly Schedule", "request": { "method": "GET", "url": "{{baseUrl}}/schedules" } },
+        {
+          "name": "Generate Smart Schedule",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"days\": 7,\n  \"dailyCapMinutes\": 240,\n  \"maxSessionMinutes\": 90,\n  \"breakMinutes\": 15\n}"
+            },
+            "url": "{{baseUrl}}/schedules/generate"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sessions, Tracker & Notes",
+      "item": [
+        { "name": "List Study Sessions", "request": { "method": "GET", "url": "{{baseUrl}}/sessions" } },
+        {
+          "name": "Log Pomodoro Session",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"pomodoro\",\n  \"durationMinutes\": 25,\n  \"notes\": \"Focused DSA revision\",\n  \"clientSessionId\": \"postman-demo-session-001\"\n}"
+            },
+            "url": "{{baseUrl}}/sessions"
+          }
+        },
+        { "name": "List Assignments", "request": { "method": "GET", "url": "{{baseUrl}}/assignments" } },
+        { "name": "List Exams", "request": { "method": "GET", "url": "{{baseUrl}}/exams" } },
+        { "name": "List Notes", "request": { "method": "GET", "url": "{{baseUrl}}/notes" } }
+      ]
+    }
+  ]
+}

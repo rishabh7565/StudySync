@@ -1,0 +1,28 @@
+# Render Blueprint for single-service MERN deployment
+# Express serves both /api/* endpoints and the built React client (client/dist)
+services:
+  - type: web
+    name: studysync
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install --include=dev && npm --prefix server install && npm --prefix client install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: COOKIE_SECURE
+        value: 'true'
+      - key: COOKIE_SAME_SITE
+        value: lax
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false
