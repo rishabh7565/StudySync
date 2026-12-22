@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import StudySession from '../models/StudySession.js';
 import { assertSubjectOwnership, assertTaskOwnership } from '../utils/ownership.js';
 import { startOfDay } from '../utils/dates.js';
@@ -95,7 +96,7 @@ export const createSession = asyncHandler(async (req, res) => {
     startedAt,
     endedAt,
     notes: req.body.notes,
-    clientSessionId: req.body.clientSessionId || undefined,
+    clientSessionId: req.body.clientSessionId || randomUUID(),
   });
 
   const session = await StudySession.findById(created._id)
