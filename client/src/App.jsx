@@ -1,9 +1,9 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import ErrorBoundary from './components/ui/ErrorBoundary.jsx';
-import { ThemeProvider } from './context/ThemeContext.jsx';
-import { ToastProvider } from './context/ToastContext.jsx';
-import { AuthProvider } from './context/AuthContext.jsx';
-import { TimerProvider } from './context/TimerContext.jsx';
+import { ThemeProvider } from './context/ThemeProvider.jsx';
+import { ToastProvider } from './context/ToastProvider.jsx';
+import { AuthProvider } from './context/AuthProvider.jsx';
+import { TimerProvider } from './context/TimerProvider.jsx';
 import { GuestRoute, ProtectedRoute } from './routes/ProtectedRoute.jsx';
 import AppLayout from './layouts/AppLayout.jsx';
 import AuthLayout from './layouts/AuthLayout.jsx';
@@ -29,37 +29,41 @@ export default function App() {
       <ThemeProvider>
         <ToastProvider>
           <AuthProvider>
-            <TimerProvider>
-              <BrowserRouter>
-                <Routes>
-                  <Route path="/" element={<LandingPage />} />
+            <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+              <Routes>
+                <Route path="/" element={<LandingPage />} />
 
-                  <Route element={<GuestRoute />}>
-                    <Route element={<AuthLayout />}>
-                      <Route path="/login" element={<LoginPage />} />
-                      <Route path="/register" element={<RegisterPage />} />
-                    </Route>
+                <Route element={<GuestRoute />}>
+                  <Route element={<AuthLayout />}>
+                    <Route path="/login" element={<LoginPage />} />
+                    <Route path="/register" element={<RegisterPage />} />
                   </Route>
+                </Route>
 
-                  <Route element={<ProtectedRoute />}>
-                    <Route element={<AppLayout />}>
-                      <Route path="/dashboard" element={<DashboardPage />} />
-                      <Route path="/subjects" element={<SubjectsPage />} />
-                      <Route path="/subjects/:id" element={<SubjectDetailPage />} />
-                      <Route path="/backlogs" element={<BacklogsPage />} />
-                      <Route path="/scheduler" element={<SchedulerPage />} />
-                      <Route path="/timer" element={<TimerPage />} />
-                      <Route path="/tracker" element={<TrackerPage />} />
-                      <Route path="/analytics" element={<AnalyticsPage />} />
-                      <Route path="/notes" element={<NotesPage />} />
-                      <Route path="/settings" element={<SettingsPage />} />
-                    </Route>
+                <Route element={<ProtectedRoute />}>
+                  <Route
+                    element={
+                      <TimerProvider>
+                        <AppLayout />
+                      </TimerProvider>
+                    }
+                  >
+                    <Route path="/dashboard" element={<DashboardPage />} />
+                    <Route path="/subjects" element={<SubjectsPage />} />
+                    <Route path="/subjects/:id" element={<SubjectDetailPage />} />
+                    <Route path="/backlogs" element={<BacklogsPage />} />
+                    <Route path="/scheduler" element={<SchedulerPage />} />
+                    <Route path="/timer" element={<TimerPage />} />
+                    <Route path="/tracker" element={<TrackerPage />} />
+                    <Route path="/analytics" element={<AnalyticsPage />} />
+                    <Route path="/notes" element={<NotesPage />} />
+                    <Route path="/settings" element={<SettingsPage />} />
                   </Route>
+                </Route>
 
-                  <Route path="*" element={<NotFoundPage />} />
-                </Routes>
-              </BrowserRouter>
-            </TimerProvider>
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </BrowserRouter>
           </AuthProvider>
         </ToastProvider>
       </ThemeProvider>

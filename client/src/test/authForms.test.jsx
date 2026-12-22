@@ -27,7 +27,7 @@ describe('Auth forms validation', () => {
   it('shows validation errors on empty login submit', async () => {
     const user = userEvent.setup();
     render(
-      <MemoryRouter>
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <LoginPage />
       </MemoryRouter>
     );
@@ -40,7 +40,7 @@ describe('Auth forms validation', () => {
   it('rejects weak password without numbers in RegisterPage', async () => {
     const user = userEvent.setup();
     render(
-      <MemoryRouter>
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <RegisterPage />
       </MemoryRouter>
     );

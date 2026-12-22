@@ -19,9 +19,9 @@ import Badge from '../components/ui/Badge.jsx';
 import { extractApiError, formatMinutes, formatRelativeTime } from '../utils/formatters.js';
 
 const MODE_BUTTONS = [
-  { key: 'focus', label: 'Focus (25m)' },
-  { key: 'shortBreak', label: 'Short Break (5m)' },
-  { key: 'longBreak', label: 'Long Break (15m)' },
+  { key: 'focus', label: 'Focus' },
+  { key: 'shortBreak', label: 'Short Break' },
+  { key: 'longBreak', label: 'Long Break' },
 ];
 
 export default function TimerPage() {
@@ -128,7 +128,7 @@ export default function TimerPage() {
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
                 }`}
               >
-                {btn.label}
+                {btn.label} ({timer.getModeMinutes(btn.key)}m)
               </button>
             ))}
           </div>
