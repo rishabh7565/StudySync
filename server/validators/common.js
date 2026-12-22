@@ -15,7 +15,11 @@ export const idParamSchema = z.object({
 
 export const dateKeySchema = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must use YYYY-MM-DD format');
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must use YYYY-MM-DD format')
+  .refine((value) => {
+    const date = new Date(value);
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+  }, 'Use a real calendar date');
 
 export const isoDateSchema = z
   .union([z.string(), z.date()])

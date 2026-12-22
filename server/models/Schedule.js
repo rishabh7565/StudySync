@@ -133,6 +133,7 @@ const scheduleSchema = new mongoose.Schema(
       type: String, // YYYY-MM-DD (Monday)
       required: true,
     },
+    days: { type: Number, min: 1, max: 14, default: 7 },
     dailyCapMinutes: {
       type: Number,
       required: true,

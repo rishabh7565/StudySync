@@ -3,6 +3,7 @@ import { dateKeySchema } from './common.js';
 
 export const generateScheduleSchema = z.object({
   weekStartDate: dateKeySchema.optional(),
+  today: dateKeySchema.optional(),
   days: z.coerce.number().int().min(1).max(14).optional().default(7),
   dailyCapMinutes: z.coerce.number().int().min(30).max(960).optional(),
   preferredStartHour: z.coerce.number().int().min(0).max(23).optional(),
@@ -32,4 +33,5 @@ export const updateSlotSchema = z
 
 export const rescheduleSchema = z.object({
   weekStartDate: dateKeySchema.optional(),
+  today: dateKeySchema.optional(),
 });
