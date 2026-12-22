@@ -1,4 +1,4 @@
-const FORMULA_PREFIX = /^[=+\-@\t\r]/;
+const FORMULA_PREFIX = /^(?:[\t\r\n]|\s*[=+\-@])/;
 
 export function escapeCsvCell(value) {
   if (value === null || value === undefined) return '';
