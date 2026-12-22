@@ -67,4 +67,22 @@ describe('Record integrity', () => {
       await agent.get(url + '?from=2028-01-01&to=2028-12-31').expect(200);
     }
   });
+  it('includes the whole final UTC day and exports only the signed-in student', async () => {
+    const student = request.agent(app);
+    for (const a of [student, request.agent(app)]) {
+      const { csrfToken } = await registerAndLogin(a);
+      for (const endedAt of ['2028-02-29T23:59:59.999Z', '2028-03-01T00:00:00Z'])
+        await a
+          .post('/api/sessions')
+          .set('X-CSRF-Token', csrfToken)
+          .send({ endedAt, durationMinutes: 10, notes: a === student ? 'my row' : 'other row' })
+          .expect(201);
+    }
+    const { text } = await student
+      .get('/api/analytics/export/csv?from=2028-02-29&to=2028-02-29')
+      .expect(200);
+    expect(text.trim().split('\n')).toHaveLength(2);
+    expect(text).toContain('my row');
+    expect(text).not.toContain('other row');
+  });
 });

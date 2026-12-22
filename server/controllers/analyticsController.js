@@ -24,9 +24,10 @@ export const exportStudyCsv = asyncHandler(async (req, res) => {
     userId: req.user._id,
     endedAt: { $gte: startDate, $lte: endInclusive },
   })
+    .select('endedAt startedAt mode subjectId taskId durationMinutes notes')
     .populate('subjectId', 'name code')
     .populate('taskId', 'title')
-    .sort({ endedAt: -1 })
+    .sort({ endedAt: -1, _id: -1 })
     .lean();
 
   const headers = [
