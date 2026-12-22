@@ -84,9 +84,9 @@ describe('Weighted Priority Scoring & Helpers', () => {
   it('detects overlapping intervals accurately', () => {
     expect(intervalsOverlap(540, 600, 570, 630)).toBe(true);
     expect(intervalsOverlap(540, 600, 600, 660)).toBe(false);
-    expect(
-      hasSlotConflict([{ slotId: 'a', startMinutes: 600, endMinutes: 690 }], 650, 710)
-    ).toBe(true);
+    expect(hasSlotConflict([{ slotId: 'a', startMinutes: 600, endMinutes: 690 }], 650, 710)).toBe(
+      true
+    );
     expect(
       hasSlotConflict([{ slotId: 'a', startMinutes: 600, endMinutes: 690 }], 650, 710, 'a')
     ).toBe(false);
@@ -303,5 +303,53 @@ describe('Smart Study Scheduler', () => {
     expect(result.slots).toEqual([]);
     expect(result.unscheduledTasks).toEqual([]);
     expect(result.warnings).toEqual([]);
+  });
+});
+
+describe('Planning limits and exact durations', () => {
+  it('preserves every minute even when the maximum is not divisible by five', () => {
+    for (const max of [25, 31, 58, 90, 127, 180]) {
+      for (let total = 15; total <= 1200; total++) {
+        const chunks = splitDurationIntoChunks(total, max);
+        if (Math.max(...chunks) > max || chunks.reduce((a, b) => a + b, 0) !== total) {
+          throw new Error(`Incorrect split for ${total} minutes at cap ${max}`);
+        }
+      }
+    }
+    expect(splitDurationIntoChunks(0, 25)).toEqual([]);
+  });
+
+  it('fits a 90 minute task into three available half-hour days', () => {
+    const plan = generateStudySchedule({
+      tasks: [{ _id: 'a', title: 'Heaps', estimatedMinutes: 90 }],
+      days: 3,
+      dailyCapMinutes: 30,
+      maxSessionMinutes: 90,
+    });
+    expect(plan.slots.map((s) => s.durationMinutes)).toEqual([30, 30, 30]);
+    expect(plan.meta.totalUnscheduledMinutes).toBe(0);
+  });
+
+  it('credits previous completed minutes without placing new work in the past', () => {
+    const plan = generateStudySchedule({
+      tasks: [{ _id: 'a', title: 'Heaps', estimatedMinutes: 90 }],
+      startDate: '2026-12-21',
+      earliestDate: '2026-12-23',
+      days: 4,
+      lockedSlots: [
+        {
+          date: '2026-12-21',
+          taskId: 'a',
+          startMinutes: 540,
+          endMinutes: 600,
+          durationMinutes: 60,
+          status: 'completed',
+        },
+      ],
+    });
+    expect(plan.slots.map((s) => [s.date, s.durationMinutes])).toEqual([
+      ['2026-12-21', 60],
+      ['2026-12-23', 30],
+    ]);
   });
 });

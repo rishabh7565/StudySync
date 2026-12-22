@@ -31,29 +31,21 @@ export function hasSlotConflict(daySlots, startMinutes, endMinutes, ignoreSlotId
  * while preserving `breakMinutes` buffers next to existing busy slots.
  * Busy slots are expected sorted ascending by startMinutes.
  */
-export function findNextFreeInterval(busySlots, windowStart, windowEnd, duration, breakMinutes = 0) {
-  const sorted = [...busySlots].sort((a, b) => a.startMinutes - b.startMinutes);
+export function findNextFreeInterval(
+  busySlots,
+  windowStart,
+  windowEnd,
+  duration,
+  breakMinutes = 0
+) {
   let cursor = windowStart;
-
-  for (const slot of sorted) {
+  for (const slot of busySlots) {
     const slotEndWithBreak = slot.endMinutes + breakMinutes;
     const candidateEnd = cursor + duration;
-
-    // Candidate must end before the next slot begins (minus break buffer if slot follows directly)
-    if (candidateEnd + breakMinutes <= slot.startMinutes || candidateEnd <= slot.startMinutes && sorted.indexOf(slot) === -1) {
-      if (candidateEnd <= windowEnd) {
-        return { startMinutes: cursor, endMinutes: candidateEnd };
-      }
-      return null;
+    if (candidateEnd > windowEnd) return null;
+    if (candidateEnd + breakMinutes <= slot.startMinutes) {
+      return { startMinutes: cursor, endMinutes: candidateEnd };
     }
-
-    // Also allow tight ending before slot if break buffer would exceed gap only when exact fit
-    if (candidateEnd <= slot.startMinutes && slot.startMinutes - candidateEnd >= breakMinutes) {
-      if (candidateEnd <= windowEnd) {
-        return { startMinutes: cursor, endMinutes: candidateEnd };
-      }
-    }
-
     if (slotEndWithBreak > cursor) {
       cursor = slotEndWithBreak;
     }
@@ -71,38 +63,13 @@ export function findNextFreeInterval(busySlots, windowStart, windowEnd, duration
  * Example: 180 min with maxSession=90 -> [90, 90]
  * Example: 100 min with maxSession=90, minSession=25 -> [50, 50]
  */
-export function splitDurationIntoChunks(totalMinutes, maxSessionMinutes = 90, minSessionMinutes = 25) {
-  const safeTotal = Math.max(15, Math.round(totalMinutes));
-  const safeMax = Math.max(25, Math.round(maxSessionMinutes));
-  const safeMin = Math.max(15, Math.min(safeMax, Math.round(minSessionMinutes)));
-
-  if (safeTotal <= safeMax) {
-    return [safeTotal];
-  }
-
-  const chunkCount = Math.ceil(safeTotal / safeMax);
-  const baseSize = Math.floor(safeTotal / chunkCount);
-  let remainder = safeTotal - baseSize * chunkCount;
-
-  const chunks = [];
-  for (let i = 0; i < chunkCount; i += 1) {
-    const extra = remainder > 0 ? 1 : 0;
-    if (remainder > 0) remainder -= 1;
-    chunks.push(baseSize + extra);
-  }
-
-  // Round to nearest 5 minutes where possible while preserving total reasonably
-  const rounded = chunks.map((size) => Math.max(safeMin, Math.round(size / 5) * 5));
-  const diff = safeTotal - rounded.reduce((sum, v) => sum + v, 0);
-  if (diff !== 0 && rounded.length > 0) {
-    const lastIdx = rounded.length - 1;
-    const adjusted = rounded[lastIdx] + diff;
-    if (adjusted >= 15 && adjusted <= safeMax + 15) {
-      rounded[lastIdx] = adjusted;
-    }
-  }
-
-  return rounded;
+export function splitDurationIntoChunks(totalMinutes, maxSessionMinutes = 90) {
+  const total = Math.max(0, Math.round(totalMinutes));
+  if (!total) return [];
+  // Prefer balanced chunks. Short tasks can fall below the preferred minimum.
+  const count = Math.ceil(total / Math.max(1, Math.floor(maxSessionMinutes)));
+  const base = Math.floor(total / count);
+  return Array.from({ length: count }, (_, i) => base + Number(i < total % count));
 }
 
 /**
@@ -188,10 +155,14 @@ export function computePriorityScore({
   explanation.push(`User priority "${task.priority || 'medium'}" (+${userPriority})`);
   explanation.push(`Subject difficulty ${difficultyLevel}/5 (+${difficulty})`);
   if (remainingSyllabus > 0) {
-    explanation.push(`${Math.round(clampedRatio * 100)}% syllabus remaining (+${remainingSyllabus})`);
+    explanation.push(
+      `${Math.round(clampedRatio * 100)}% syllabus remaining (+${remainingSyllabus})`
+    );
   }
   if (missedPenalty > 0) {
-    explanation.push(`Missed ${missedCount} time${missedCount === 1 ? '' : 's'} previously (+${missedPenalty})`);
+    explanation.push(
+      `Missed ${missedCount} time${missedCount === 1 ? '' : 's'} previously (+${missedPenalty})`
+    );
   }
 
   return {
@@ -256,6 +227,7 @@ export function generateStudySchedule({
   minSessionMinutes = 25,
   breakMinutes = 15,
   referenceDate = new Date(),
+  earliestDate = startDate,
 }) {
   const safeDays = Math.max(1, Math.min(14, Number(days) || 7));
   const safeDailyCap = Math.max(0, Number(dailyCapMinutes) || 0);
@@ -278,6 +250,7 @@ export function generateStudySchedule({
   }
 
   const refDateKey = toDateKey(referenceDate);
+  const firstOpenDate = toDateKey(earliestDate);
   const nearestExamMap = new Map();
   for (const exam of exams) {
     if (!exam.subjectId || !exam.examDate) continue;
@@ -394,8 +367,7 @@ export function generateStudySchedule({
       const entry = heap.pop();
       const chunks = splitDurationIntoChunks(
         entry.remainingMinutes,
-        maxSessionMinutes,
-        minSessionMinutes
+        Math.min(maxSessionMinutes, safeDailyCap, availableWindowMinutes)
       );
 
       let placedCount = 0;
@@ -409,13 +381,10 @@ export function generateStudySchedule({
 
         for (let d = dayCursor; d < dayKeys.length; d += 1) {
           const dayKey = dayKeys[d];
+          if (dayKey < firstOpenDate || chunkDuration < 5) continue;
           const bucket = dayBuckets.get(dayKey);
 
           const remainingCap = safeDailyCap - bucket.usedMinutes;
-          if (remainingCap < Math.min(chunkDuration, minSessionMinutes)) {
-            continue;
-          }
-
           if (chunkDuration > remainingCap) {
             continue;
           }
@@ -454,8 +423,9 @@ export function generateStudySchedule({
             status: 'scheduled',
           };
 
-          bucket.slots.push(slot);
-          bucket.slots.sort((a, b) => a.startMinutes - b.startMinutes);
+          const next = bucket.slots.findIndex((s) => s.startMinutes > slot.startMinutes);
+          if (next === -1) bucket.slots.push(slot);
+          else bucket.slots.splice(next, 0, slot);
           bucket.usedMinutes += chunkDuration;
 
           if (entry.dueDateKey && dayKey > entry.dueDateKey) {
@@ -489,9 +459,7 @@ export function generateStudySchedule({
       }
 
       if (entry.daysToTaskDue < 0) {
-        warnings.push(
-          `"${entry.title}" is already overdue and was placed at top priority.`
-        );
+        warnings.push(`"${entry.title}" is overdue and received an urgency boost.`);
       } else if (missedDeadline) {
         warnings.push(
           `"${entry.title}" could not fully fit before its due date (${entry.dueDateKey}). Consider raising daily study hours or splitting scope.`
@@ -510,7 +478,6 @@ export function generateStudySchedule({
   const slots = [];
   for (const dayKey of dayKeys) {
     const bucket = dayBuckets.get(dayKey);
-    bucket.slots.sort((a, b) => a.startMinutes - b.startMinutes);
     slots.push(...bucket.slots);
   }
 
