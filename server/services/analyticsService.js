@@ -220,24 +220,7 @@ export async function getAnalyticsReport(userId, { from, to } = {}) {
 
   // Backlog reduction trend: remaining open backlog count on each day of range
   const completedCountByDay = new Map(completedTasksInRange.map((r) => [r._id, r.count]));
-  const backlogTrend = [];
-  for (let i = 0; i < cappedDays; i += 1) {
-    const dayKey = toDateKey(addDays(startDate, i));
-    const dayEndMs = parseDateKey(dayKey).getTime() + (24 * 60 * 60 * 1000 - 1);
-    const openCount = tasks.filter((t) => {
-      const createdMs = new Date(t.createdAt).getTime();
-      if (createdMs > dayEndMs) return false;
-      if (t.status !== 'completed') return true;
-      if (!t.completedAt) return false;
-      return new Date(t.completedAt).getTime() > dayEndMs;
-    }).length;
-
-    backlogTrend.push({
-      date: dayKey,
-      openBacklogs: openCount,
-      completedToday: completedCountByDay.get(dayKey) || 0,
-    });
-  }
+  const backlogTrend = buildBacklogTrend(tasks, dailyStudy, completedCountByDay);
 
   // Heatmap (last 112 days)
   const heatmapMap = new Map(allHeatmapAgg.map((r) => [r._id, r.minutes]));
@@ -300,4 +283,30 @@ export async function getAnalyticsReport(userId, { from, to } = {}) {
     backlogTrend,
     heatmap,
   };
+}
+
+// Record each opening and closing date once, then walk the visible days in order.
+export function buildBacklogTrend(tasks, days, completions = new Map()) {
+  if (!days.length) return [];
+  const changes = new Map();
+  const first = days[0].date;
+  function change(key, delta) {
+    const date = key < first ? first : key;
+    changes.set(date, (changes.get(date) || 0) + delta);
+  }
+  for (const task of tasks) {
+    if (task.status === 'completed' && !task.completedAt) continue;
+    const created = toDateKey(task.createdAt);
+    if (task.status === 'completed') {
+      const closed = toDateKey(task.completedAt);
+      if (closed <= created) continue;
+      change(closed, -1);
+    }
+    change(created, 1);
+  }
+  let open = 0;
+  return days.map(({date}) => {
+    open += changes.get(date) || 0;
+    return {date, openBacklogs: open, completedToday: completions.get(date) || 0};
+  });
 }
