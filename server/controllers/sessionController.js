@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import StudySession from '../models/StudySession.js';
 import { assertSubjectOwnership, assertTaskOwnership } from '../utils/ownership.js';
-import { startOfDay } from '../utils/dates.js';
+import { startOfDay, endOfDay } from '../utils/dates.js';
 import { badRequest, notFound } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
@@ -12,6 +12,7 @@ export const listSessions = asyncHandler(async (req, res) => {
   const query = { userId: req.user._id };
   if (subjectId && subjectId !== 'all') query.subjectId = subjectId;
 
+  const now = new Date();
   const [sessions, todayAgg, totalAgg] = await Promise.all([
     StudySession.find(query)
       .populate('subjectId', 'name code color')
@@ -23,7 +24,7 @@ export const listSessions = asyncHandler(async (req, res) => {
       {
         $match: {
           userId: req.user._id,
-          endedAt: { $gte: startOfDay(new Date()) },
+          endedAt: { $gte: startOfDay(now), $lte: endOfDay(now) },
         },
       },
       {

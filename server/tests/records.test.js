@@ -17,4 +17,21 @@ describe('Record integrity', () => {
       .expect(400);
     expect((await agent.get('/api/sessions')).body.data.summary.totalMinutes).toBe(0);
   });
+  it('separates today from records dated for another day', async () => {
+    const agent = request.agent(app);
+    const { csrfToken } = await registerAndLogin(agent);
+    for (const offset of [0, 2])
+      await agent
+        .post('/api/sessions')
+        .set('X-CSRF-Token', csrfToken)
+        .send({
+          durationMinutes: 20,
+          endedAt: new Date(Date.now() + offset * 86400000).toISOString(),
+        })
+        .expect(201);
+    expect((await agent.get('/api/sessions')).body.data.summary).toMatchObject({
+      todayMinutes: 20,
+      totalMinutes: 40,
+    });
+  });
 });
