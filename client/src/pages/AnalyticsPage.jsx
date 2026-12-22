@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -44,22 +44,39 @@ export default function AnalyticsPage() {
       : from > to || to > addDaysToKey(from, 365)
         ? 'Choose a date range of 1 to 366 days.'
         : '';
-  const loadReport = useCallback(async () => {
-    if (rangeError) return;
-    setLoading(true);
-    try {
-      const data = await analyticsApi.getReport({ from, to });
-      setReport(data);
-    } catch (err) {
-      toast.error(extractApiError(err, 'Could not load analytics report.'));
-    } finally {
-      setLoading(false);
-    }
-  }, [from, to, toast, rangeError]);
-
+  const [failed, setFailed] = useState(false);
+  const [refresh, setRefresh] = useState(0);
   useEffect(() => {
-    loadReport();
-  }, [loadReport]);
+    if (rangeError) {
+      setLoading(false);
+      return undefined;
+    }
+    let active = true;
+    setLoading(true);
+    setFailed(false);
+    analyticsApi
+      .getReport({ from, to })
+      .then((data) => {
+        if (active) setReport(data);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setFailed(true);
+        toast.error(extractApiError(err, 'Could not load analytics report.'));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [from, to, toast, rangeError, refresh]);
+
+  const retry = (
+    <button type="button" className="btn-secondary" onClick={() => setRefresh((n) => n + 1)}>
+      Retry report
+    </button>
+  );
 
   const applyPreset = (daysStr) => {
     setPreset(daysStr);
@@ -84,8 +101,9 @@ export default function AnalyticsPage() {
   if (!report) {
     return (
       <EmptyState
-        title="No analytics data available"
-        description="Log a few study sessions to unlock productivity charts."
+        action={retry}
+        title="Could not load the report"
+        description="Check your connection and try again."
       />
     );
   }
@@ -160,7 +178,7 @@ export default function AnalyticsPage() {
           <button
             type="button"
             onClick={handleExportCsv}
-            disabled={exporting || loading || Boolean(rangeError)}
+            disabled={exporting || loading || failed || Boolean(rangeError)}
             className="btn-secondary py-1.5 text-xs"
           >
             <Download className="h-3.5 w-3.5" />
@@ -174,6 +192,7 @@ export default function AnalyticsPage() {
           {rangeError} The last successful report is still shown.
         </p>
       )}
+      {failed && !rangeError && <div role="alert">This report could not be refreshed. {retry}</div>}
       {/* KPI cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <div className="card p-4">
