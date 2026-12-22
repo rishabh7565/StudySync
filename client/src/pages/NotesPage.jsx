@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSanitize from 'rehype-sanitize';
@@ -38,23 +38,29 @@ export default function NotesPage() {
       .catch(() => {});
   }, []);
 
+  const requestId = useRef(0);
   const loadNotes = useCallback(async () => {
+    const id = ++requestId.current;
     try {
       const data = await noteApi.list({
         search: search.trim() || undefined,
         subjectId: subjectFilter,
         tag: tagFilter,
       });
+      if (id !== requestId.current) return;
       setNotes(data.notes);
       setAvailableTags(data.availableTags || []);
     } catch (err) {
-      toast.error(extractApiError(err, 'Failed to load notes.'));
+      if (id === requestId.current) toast.error(extractApiError(err, 'Failed to load notes.'));
     }
   }, [search, subjectFilter, tagFilter, toast]);
 
   useEffect(() => {
     const id = window.setTimeout(loadNotes, 150);
-    return () => window.clearTimeout(id);
+    return () => {
+      requestId.current += 1;
+      window.clearTimeout(id);
+    };
   }, [loadNotes]);
 
   const selectNote = (note) => {
