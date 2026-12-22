@@ -92,10 +92,16 @@ export default function NotesPage() {
         .map((t) => t.trim().toLowerCase())
         .filter(Boolean);
 
+      const uniqueTags = [...new Set(tags)];
+      if (uniqueTags.length > 12 || uniqueTags.some((tag) => tag.length > 32)) {
+        toast.error('Use up to 12 tags of 32 characters each.');
+        return;
+      }
+
       const payload = {
         title: draft.title.trim(),
         subjectId: draft.subjectId || null,
-        tags,
+        tags: uniqueTags,
         pinned: draft.pinned,
         content: draft.content,
       };
@@ -299,6 +305,7 @@ export default function NotesPage() {
                 <input
                   type="text"
                   aria-label="Note title"
+                  maxLength={160}
                   value={draft.title}
                   onChange={(e) => setDraft((d) => ({ ...d, title: e.target.value }))}
                   placeholder="Note title..."
@@ -329,6 +336,9 @@ export default function NotesPage() {
                 </div>
               </div>
 
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {draft.content.length.toLocaleString('en-IN')} / 50,000 characters
+              </p>
               <div className="grid gap-2.5 sm:grid-cols-12">
                 <select
                   aria-label="Note subject"
@@ -384,6 +394,7 @@ export default function NotesPage() {
                 {mode !== 'preview' && (
                   <textarea
                     aria-label="Markdown content"
+                    maxLength={50000}
                     value={draft.content}
                     onChange={(e) => setDraft((d) => ({ ...d, content: e.target.value }))}
                     placeholder="Write Markdown notes here..."
