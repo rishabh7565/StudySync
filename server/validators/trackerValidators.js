@@ -14,6 +14,13 @@ const safeHttpUrlSchema = z
   .optional()
   .default('');
 
+function optionalScore(max) {
+  return z.preprocess(
+    (value) => value == null || (typeof value === 'string' && !value.trim()) ? null : value,
+    z.union([z.number(), z.string().transform(Number)]).pipe(z.number().min(0).max(max)).nullable()
+  );
+}
+
 export const createAssignmentSchema = z.object({
   subjectId: optionalObjectIdSchema,
   title: z.string().trim().min(2, 'Title must be at least 2 characters').max(160),
@@ -21,8 +28,8 @@ export const createAssignmentSchema = z.object({
   dueDate: isoDateSchema,
   priority: z.enum(['low', 'medium', 'high', 'critical']).optional().default('medium'),
   status: z.enum(ASSIGNMENT_STATUSES).optional().default('pending'),
-  maxMarks: z.union([z.coerce.number().min(0).max(1000), z.null(), z.literal('')]).optional().transform((v) => (v === '' || v === undefined ? null : v)),
-  weightage: z.union([z.coerce.number().min(0).max(100), z.null(), z.literal('')]).optional().transform((v) => (v === '' || v === undefined ? null : v)),
+  maxMarks: optionalScore(1000),
+  weightage: optionalScore(100),
   submissionUrl: safeHttpUrlSchema,
 });
 
