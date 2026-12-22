@@ -1,3 +1,4 @@
+import { isoDateSchema, optionalIsoDateSchema } from '../validators/common.js';
 import { expect, it } from 'vitest';
 import {
   createExamSchema,
@@ -29,4 +30,13 @@ it('requires a usable web address for a submission link', () => {
   expect(
     ['https://', 'https://bad host', 'https://name@example.org', 'file:///tmp'].some(valid)
   ).toBe(false);
+});
+
+it('checks leap days before JavaScript can roll them into the next month', () => {
+  expect(isoDateSchema.parse('2028-02-29')).toEqual(new Date('2028-02-29T00:00:00Z'));
+  expect(isoDateSchema.parse('2027-01-01T05:30:00+05:30')).toEqual(new Date('2027-01-01'));
+  for (const bad of ['2027-02-29', '2027-04-31T01:00:00Z', '17/05/2026']) {
+    expect(optionalIsoDateSchema.safeParse(bad).success).toBe(false);
+  }
+  expect(optionalIsoDateSchema.parse('')).toBeNull();
 });

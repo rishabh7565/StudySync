@@ -21,19 +21,24 @@ export const dateKeySchema = z
     return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
   }, 'Use a real calendar date');
 
-export const isoDateSchema = z
-  .union([z.string(), z.date()])
-  .refine((value) => !Number.isNaN(new Date(value).getTime()), 'Please provide a valid date')
-  .transform((value) => new Date(value));
+export const isoDateSchema = z.union([
+  z.date(),
+  dateKeySchema.transform((value) => new Date(value)),
+  z
+    .string()
+    .datetime({ offset: true })
+    .refine(
+      (value) =>
+        dateKeySchema.safeParse(value.slice(0, 10)).success && Number.isFinite(Date.parse(value)),
+      'Use a real calendar date'
+    )
+    .transform((value) => new Date(value)),
+]);
 
 export const optionalIsoDateSchema = z
-  .union([z.string(), z.date(), z.literal(''), z.null()])
+  .union([isoDateSchema, z.literal(''), z.null()])
   .optional()
-  .transform((value) => {
-    if (!value) return null;
-    const d = new Date(value);
-    return Number.isNaN(d.getTime()) ? null : d;
-  });
+  .transform((value) => value || null);
 
 export const hexColorSchema = z
   .string()
