@@ -85,4 +85,14 @@ describe('Record integrity', () => {
     expect(text).toContain('my row');
     expect(text).not.toContain('other row');
   });
+  it('returns preferences even when the selected week has no plan', async () => {
+    const agent = request.agent(app);
+    await registerAndLogin(agent);
+    const { body } = await agent.get('/api/schedules?weekStartDate=2027-01-04').expect(200);
+    expect(body.data).toMatchObject({
+      schedule: null,
+      weekStartDate: '2027-01-04',
+      preferences: { dailyGoalMinutes: 240 },
+    });
+  });
 });

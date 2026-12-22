@@ -42,8 +42,10 @@ async function loadSchedulerInputs(userId, weekStartDate) {
 
 export const getSchedule = asyncHandler(async (req, res) => {
   const weekStartDate = resolveWeekStart(req.query.weekStartDate);
-  const schedule = await Schedule.findOne({ userId: req.user._id, weekStartDate }).lean();
-  const prefs = await UserPreference.findOne({ userId: req.user._id }).lean();
+  const [schedule, prefs] = await Promise.all([
+    Schedule.findOne({ userId: req.user._id, weekStartDate }).lean(),
+    UserPreference.findOne({ userId: req.user._id }).lean(),
+  ]);
 
   res.json({
     success: true,
