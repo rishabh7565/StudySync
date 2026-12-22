@@ -1,0 +1,28 @@
+import { it, expect, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import Modal from '../components/ui/Modal.jsx';
+
+it('moves focus into a named dialog and restores the launcher after closing', async () => {
+  const user = userEvent.setup();
+  const close = vi.fn();
+  const view = (open) => (
+    <>
+      <button>Launch</button>
+      <Modal open={open} onClose={close} title="Review" description="Review changes">
+        <input />
+      </Modal>
+    </>
+  );
+  const { rerender } = render(view(false));
+  const trigger = screen.getByText('Launch');
+  trigger.focus();
+  rerender(view(true));
+  const dialog = screen.getByRole('dialog', { name: 'Review' });
+  expect(dialog).toHaveFocus();
+  expect(dialog).toHaveAccessibleDescription('Review changes');
+  await user.keyboard('{Escape}');
+  expect(close).toHaveBeenCalledOnce();
+  rerender(view(false));
+  expect(trigger).toHaveFocus();
+});

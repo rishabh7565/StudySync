@@ -1,18 +1,36 @@
-import { useEffect } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 
-export default function Modal({ open, onClose, title, description, children, maxWidth = 'max-w-lg' }) {
+export default function Modal({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  maxWidth = 'max-w-lg',
+}) {
+  const titleId = useId();
+  const descriptionId = useId();
+  const dialog = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const trigger = document.activeElement;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    dialog.current?.focus();
+    return () => {
+      document.body.style.overflow = previous;
+      trigger?.focus();
+    };
+  }, [open]);
+
   useEffect(() => {
     if (!open) return undefined;
     const onKeyDown = (e) => {
       if (e.key === 'Escape') onClose?.();
     };
     document.addEventListener('keydown', onKeyDown);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = '';
-    };
+    return () => document.removeEventListener('keydown', onKeyDown);
   }, [open, onClose]);
 
   if (!open) return null;
@@ -22,7 +40,10 @@ export default function Modal({ open, onClose, title, description, children, max
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="modal-title"
+      ref={dialog}
+      tabIndex={-1}
+      aria-labelledby={titleId}
+      aria-describedby={description ? descriptionId : undefined}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose?.();
       }}
@@ -32,11 +53,13 @@ export default function Modal({ open, onClose, title, description, children, max
       >
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
-            <h2 id="modal-title" className="text-base font-semibold text-slate-900 dark:text-white">
+            <h2 id={titleId} className="text-base font-semibold text-slate-900 dark:text-white">
               {title}
             </h2>
             {description && (
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{description}</p>
+              <p id={descriptionId} className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                {description}
+              </p>
             )}
           </div>
           <button
