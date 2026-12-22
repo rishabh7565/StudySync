@@ -2,16 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSanitize from 'rehype-sanitize';
-import {
-  FileText,
-  Pin,
-  Plus,
-  Search,
-  Trash2,
-  Save,
-  Eye,
-  Edit3,
-} from 'lucide-react';
+import { FileText, Pin, Plus, Search, Trash2, Save, Eye, Edit3 } from 'lucide-react';
 import { noteApi, subjectApi } from '../services/index.js';
 import { useToast } from '../context/ToastContext.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
@@ -41,7 +32,10 @@ export default function NotesPage() {
   });
 
   useEffect(() => {
-    subjectApi.list().then(setSubjects).catch(() => {});
+    subjectApi
+      .list()
+      .then(setSubjects)
+      .catch(() => {});
   }, []);
 
   const loadNotes = useCallback(async () => {
@@ -81,7 +75,8 @@ export default function NotesPage() {
       subjectId: subjectFilter !== 'all' ? subjectFilter : '',
       tagsInput: '',
       pinned: false,
-      content: '# Lecture Notes\n\nWrite Markdown notes here — tables, lists, and code blocks render safely.\n',
+      content:
+        '# Lecture Notes\n\nWrite Markdown notes here — tables, lists, and code blocks render safely.\n',
     });
   };
 
@@ -172,6 +167,7 @@ export default function NotesPage() {
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="search"
+                aria-label="Search notes"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search notes..."
@@ -180,6 +176,7 @@ export default function NotesPage() {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <select
+                aria-label="Filter notes by subject"
                 value={subjectFilter}
                 onChange={(e) => setSubjectFilter(e.target.value)}
                 className="input-field py-1.5 text-xs"
@@ -192,6 +189,7 @@ export default function NotesPage() {
                 ))}
               </select>
               <select
+                aria-label="Filter notes by tag"
                 value={tagFilter}
                 onChange={(e) => setTagFilter(e.target.value)}
                 className="input-field py-1.5 text-xs"
@@ -217,7 +215,11 @@ export default function NotesPage() {
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter') selectNote(note);
+                    if (e.target !== e.currentTarget) return;
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      selectNote(note);
+                    }
                   }}
                   className={`cursor-pointer rounded-lg border p-3 transition ${
                     selectedId === note._id
@@ -296,6 +298,7 @@ export default function NotesPage() {
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <input
                   type="text"
+                  aria-label="Note title"
                   value={draft.title}
                   onChange={(e) => setDraft((d) => ({ ...d, title: e.target.value }))}
                   placeholder="Note title..."
@@ -308,6 +311,8 @@ export default function NotesPage() {
                     className={`btn-secondary px-2.5 py-2 text-xs ${
                       draft.pinned ? 'border-brand-400 text-brand-600 dark:text-brand-400' : ''
                     }`}
+                    aria-pressed={draft.pinned}
+                    aria-label="Pin important note"
                     title="Pin important note"
                   >
                     <Pin className="h-3.5 w-3.5" />
@@ -326,6 +331,7 @@ export default function NotesPage() {
 
               <div className="grid gap-2.5 sm:grid-cols-12">
                 <select
+                  aria-label="Note subject"
                   value={draft.subjectId}
                   onChange={(e) => setDraft((d) => ({ ...d, subjectId: e.target.value }))}
                   className="input-field py-1.5 text-xs sm:col-span-4"
@@ -339,6 +345,7 @@ export default function NotesPage() {
                 </select>
                 <input
                   type="text"
+                  aria-label="Note tags"
                   value={draft.tagsInput}
                   onChange={(e) => setDraft((d) => ({ ...d, tagsInput: e.target.value }))}
                   placeholder="Tags comma-separated (e.g., midsem, graphs)"
@@ -353,6 +360,8 @@ export default function NotesPage() {
                     <button
                       key={k}
                       type="button"
+                      aria-pressed={mode === k}
+                      aria-label={label}
                       onClick={() => setMode(k)}
                       className={`flex flex-1 items-center justify-center gap-1 rounded-md py-1 text-[11px] font-medium transition ${
                         mode === k
@@ -374,6 +383,7 @@ export default function NotesPage() {
               >
                 {mode !== 'preview' && (
                   <textarea
+                    aria-label="Markdown content"
                     value={draft.content}
                     onChange={(e) => setDraft((d) => ({ ...d, content: e.target.value }))}
                     placeholder="Write Markdown notes here..."
