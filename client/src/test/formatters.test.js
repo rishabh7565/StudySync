@@ -19,6 +19,9 @@ describe('Client formatters', () => {
     expect(formatClockFromMinutes(540)).toBe('9:00 AM');
     expect(formatClockFromMinutes(780)).toBe('1:00 PM');
     expect(formatClockFromMinutes(0)).toBe('12:00 AM');
+    expect(formatClockFromMinutes(720)).toBe('12:00 PM');
+    expect(formatClockFromMinutes(1440)).toBe('12:00 AM');
+    expect(formatHHMM(1440)).toBe('24:00');
     expect(formatHHMM(555)).toBe('09:15');
   });
 

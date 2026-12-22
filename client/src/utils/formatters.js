@@ -42,7 +42,7 @@ export function formatMinutes(minutes = 0) {
 
 export function formatClockFromMinutes(totalMinutes = 0) {
   const clamped = Math.max(0, Math.min(1440, Math.round(totalMinutes)));
-  const hh = Math.floor(clamped / 60);
+  const hh = Math.floor(clamped / 60) % 24;
   const mm = String(clamped % 60).padStart(2, '0');
   const suffix = hh >= 12 ? 'PM' : 'AM';
   const displayHour = hh % 12 === 0 ? 12 : hh % 12;
