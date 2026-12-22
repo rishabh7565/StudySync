@@ -73,37 +73,43 @@ export const createSession = asyncHandler(async (req, res) => {
     throw badRequest('Session end must be on or after the start.');
   }
 
-  // Duplicate prevention using client-supplied idempotency key
-  if (req.body.clientSessionId) {
-    const existing = await StudySession.findOne({
-      userId: req.user._id,
-      clientSessionId: req.body.clientSessionId,
-    })
+  const retryKey = { userId: req.user._id, clientSessionId: req.body.clientSessionId };
+  const findPrevious = () =>
+    StudySession.findOne(retryKey)
       .populate('subjectId', 'name code color')
       .populate('taskId', 'title');
-
-    if (existing) {
-      return res.status(200).json({
-        success: true,
-        duplicate: true,
-        message: 'Session was already recorded.',
-        data: { session: existing },
-      });
-    }
+  const replay = (existing) => {
+    return res.status(200).json({
+      success: true,
+      duplicate: true,
+      message: 'Session was already recorded.',
+      data: { session: existing },
+    });
+  };
+  if (req.body.clientSessionId) {
+    const previous = await findPrevious();
+    if (previous) return replay(previous);
   }
-
-  const created = await StudySession.create({
-    userId: req.user._id,
-    subjectId: req.body.subjectId || null,
-    taskId: req.body.taskId || null,
-    mode: req.body.mode,
-    durationMinutes: req.body.durationMinutes,
-    startedAt,
-    endedAt,
-    notes: req.body.notes,
-    clientSessionId: req.body.clientSessionId || randomUUID(),
-  });
-
+  let created;
+  try {
+    created = await StudySession.create({
+      userId: req.user._id,
+      subjectId: req.body.subjectId || null,
+      taskId: req.body.taskId || null,
+      mode: req.body.mode,
+      durationMinutes: req.body.durationMinutes,
+      startedAt,
+      endedAt,
+      notes: req.body.notes,
+      clientSessionId: req.body.clientSessionId || randomUUID(),
+    });
+  } catch (error) {
+    // A concurrent retry can win between the first lookup and the insert.
+    if (error.code !== 11000 || !req.body.clientSessionId) throw error;
+    const previous = await findPrevious();
+    if (!previous) throw error;
+    return replay(previous);
+  }
   const session = await StudySession.findById(created._id)
     .populate('subjectId', 'name code color')
     .populate('taskId', 'title');

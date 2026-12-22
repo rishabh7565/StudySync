@@ -34,4 +34,17 @@ describe('Record integrity', () => {
       totalMinutes: 40,
     });
   });
+  it('returns one saved record to concurrent timer retries', async () => {
+    const agent = request.agent(app);
+    const { csrfToken } = await registerAndLogin(agent);
+    const send = () =>
+      agent
+        .post('/api/sessions')
+        .set('X-CSRF-Token', csrfToken)
+        .send({ durationMinutes: 25, clientSessionId: 'simultaneous-save' });
+    const res = await Promise.all([send(), send(), send()]);
+    expect(res.map((r) => r.status).sort()).toEqual([200, 200, 201]);
+    expect(new Set(res.map((r) => r.body.data.session._id)).size).toBe(1);
+    expect((await agent.get('/api/sessions')).body.data.summary.totalMinutes).toBe(25);
+  });
 });
