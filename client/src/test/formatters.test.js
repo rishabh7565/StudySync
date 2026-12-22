@@ -3,6 +3,8 @@ import {
   formatClockFromMinutes,
   formatHHMM,
   formatMinutes,
+  formatDateShort,
+  formatDateInput,
   getDaysRemainingLabel,
   addDaysToKey,
 } from '../utils/formatters.js';
@@ -32,4 +34,11 @@ describe('Client formatters', () => {
     expect(getDaysRemainingLabel(5)).toBe('In 5d');
     expect(addDaysToKey('2026-12-30', 3)).toBe('2027-01-02');
   });
+});
+
+it('keeps academic date labels consistent with the date editor', () => {
+  const stamp = '2028-02-29T00:00:00.000Z';
+  expect(formatDateShort(stamp)).toContain('29 Feb');
+  expect(formatDateInput(stamp)).toBe('2028-02-29');
+  expect(formatDateInput('invalid')).toBe('');
 });

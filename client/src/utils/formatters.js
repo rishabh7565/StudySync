@@ -61,6 +61,7 @@ export function formatDateShort(input) {
   const d = new Date(input);
   if (Number.isNaN(d.getTime())) return '—';
   return d.toLocaleDateString('en-IN', {
+    timeZone: 'UTC',
     day: 'numeric',
     month: 'short',
     year: d.getUTCFullYear() !== new Date().getUTCFullYear() ? 'numeric' : undefined,
