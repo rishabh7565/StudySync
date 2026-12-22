@@ -238,7 +238,12 @@ export default function TimerPage() {
             />
             <button
               type="button"
-              onClick={() => timer.setCustomMinutes(customInput)}
+              disabled={
+                !Number.isInteger(Number(customInput)) ||
+                Number(customInput) < 1 ||
+                Number(customInput) > 180
+              }
+              onClick={() => timer.setCustomMinutes(Number(customInput))}
               className="btn-secondary py-1.5 text-xs"
             >
               Apply
@@ -291,6 +296,7 @@ export default function TimerPage() {
             </label>
             <input
               id="timer-notes"
+              maxLength={400}
               type="text"
               value={timer.notes}
               onChange={(e) => timer.setNotes(e.target.value)}
@@ -420,6 +426,7 @@ export default function TimerPage() {
             </label>
             <input
               id="man-notes"
+              maxLength={400}
               type="text"
               placeholder="Library revision block"
               value={manualForm.notes}
