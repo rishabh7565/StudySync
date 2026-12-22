@@ -25,7 +25,7 @@ test('saves the daily goal and notification preferences through a reload', async
   await bell.click();
   await expect(page.getByText(/reminders are off/i)).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(bell).toHaveFocus();
+  await expect(bell).toBeFocused();
 });
 
 test('logs a manual focus block and restores it after a reload', async ({ page }) => {

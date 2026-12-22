@@ -15,6 +15,8 @@ export default defineConfig({
   testDir: './e2e',
   timeout: 45000,
   retries: 0,
+  // The browser scenarios share a single seeded student and modify preferences.
+  workers: 1,
   use: {
     baseURL: process.env.E2E_BASE_URL || 'http://127.0.0.1:5055',
     headless: true,
