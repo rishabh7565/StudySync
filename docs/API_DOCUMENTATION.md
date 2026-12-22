@@ -80,11 +80,13 @@ Base URL (production): `<your-deployed-url>/api`
 
 ## Smart Scheduler (`/api/schedules`)
 
+Generate and reschedule accept an optional `today` field in YYYY-MM-DD format for the student’s local date. UTC is the fallback. Completed slots keep their credit, and new sessions skip older dates. An expired plan returns HTTP 400.
+
 | Method | Endpoint | Auth | Description |
 | --- | --- | --- | --- |
 | `GET` | `/api/schedules?weekStartDate=YYYY-MM-DD` | Required | Fetch saved weekly schedule. |
 | `POST` | `/api/schedules/generate` | Required + CSRF | Run Binary Max-Heap weighted scheduler; preserve locked/completed slots. |
-| `POST` | `/api/schedules/reschedule` | Required + CSRF | Increment missed task counts and re-allocate remaining incomplete work. |
+| `POST` | `/api/schedules/reschedule` | Required + CSRF | Reallocate unfinished work within the saved day count and daily cap. The missed count changes when a slot is marked missed. |
 | `PATCH` | `/api/schedules/:weekStartDate/slots/:slotId` | Required + CSRF | Lock/unlock, move/resize (409 on overlap), mark completed (optional `logSession: true`), or mark missed. |
 
 ## Study Sessions (`/api/sessions`)

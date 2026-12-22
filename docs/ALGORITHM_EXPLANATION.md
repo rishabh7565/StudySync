@@ -54,7 +54,7 @@ Every scheduled slot stores both `scoreBreakdown` and plain-English `explanation
 3. **Score & Heapify:** Compute weighted priority scores for every incomplete task with remaining minutes > 0 and push into the `PriorityQueue`.
 4. **Greedy Allocation Loop:** While the heap is non-empty:
    - Pop highest-priority task.
-   - Split total remaining duration into balanced chunks (`splitDurationIntoChunks`) bounded by `[minSessionMinutes, maxSessionMinutes]`.
+   - Split total remaining duration into balanced chunks (`splitDurationIntoChunks`) that preserve the exact total and fit the smaller of the daily cap, study window and session limit.
    - For each chunk, scan days from earliest available day onward:
      - Check remaining `dailyCapMinutes`.
      - Find earliest conflict-free interval inside `[preferredStartHour * 60, preferredEndHour * 60]` respecting `breakMinutes`.
@@ -82,13 +82,13 @@ Let:
 | Extract & greedily allocate `C` chunks across `D` days | `O(T log T + C · D · L)` | `O(C + D)` |
 | **Overall** | **`O(S + T log T + C · D · L)`** | **`O(S + T + C + D · L)`** |
 
-Since `D = 7` and `L` is typically `< 10` for realistic student days, scheduling executes in **under 5 ms** for typical workloads (verified in unit tests).
+Sorting K pre-existing blocks adds up to O(K log K) work. The workload and available gaps determine runtime.
 
 ---
 
 ## 5. Assumptions & Limitations
 
 - Study time is allocated inside one contiguous daily window (`preferredStartHour` to `preferredEndHour`).
-- Tasks are assumed splittable down to `minSessionMinutes` (25 min default).
+- A short task may use a block below 25 minutes. After manual edits a remainder below five minutes is shown as overflow. New work skips earlier dates. The planner can use earlier hours on the current date.
 - Past exams are ignored when calculating exam proximity.
 - This is a greedy heuristic, not a global ILP solver; locking key sessions lets students override edge cases manually.
