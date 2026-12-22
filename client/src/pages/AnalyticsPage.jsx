@@ -38,7 +38,14 @@ export default function AnalyticsPage() {
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
 
+  const rangeError =
+    !from || !to
+      ? 'Choose a start date and an end date.'
+      : from > to || to > addDaysToKey(from, 365)
+        ? 'Choose a date range of 1 to 366 days.'
+        : '';
   const loadReport = useCallback(async () => {
+    if (rangeError) return;
     setLoading(true);
     try {
       const data = await analyticsApi.getReport({ from, to });
@@ -48,7 +55,7 @@ export default function AnalyticsPage() {
     } finally {
       setLoading(false);
     }
-  }, [from, to, toast]);
+  }, [from, to, toast, rangeError]);
 
   useEffect(() => {
     loadReport();
@@ -109,7 +116,8 @@ export default function AnalyticsPage() {
             Analytics &amp; Reports
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Live metrics computed with MongoDB aggregation pipelines across {report.range.days} days.
+            Live metrics computed with MongoDB aggregation pipelines across {report.range.days}{' '}
+            days.
           </p>
         </div>
 
@@ -118,6 +126,7 @@ export default function AnalyticsPage() {
             <button
               key={d}
               type="button"
+              aria-pressed={preset === d}
               onClick={() => applyPreset(d)}
               className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                 preset === d
@@ -151,7 +160,7 @@ export default function AnalyticsPage() {
           <button
             type="button"
             onClick={handleExportCsv}
-            disabled={exporting}
+            disabled={exporting || loading || Boolean(rangeError)}
             className="btn-secondary py-1.5 text-xs"
           >
             <Download className="h-3.5 w-3.5" />
@@ -160,6 +169,11 @@ export default function AnalyticsPage() {
         </div>
       </div>
 
+      {rangeError && (
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+          {rangeError} The last successful report is still shown.
+        </p>
+      )}
       {/* KPI cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <div className="card p-4">
@@ -258,7 +272,12 @@ export default function AnalyticsPage() {
                 <YAxis unit="h" tick={{ fontSize: 11, fill: tickColor }} />
                 <Tooltip contentStyle={tooltipStyle} />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
-                <Bar dataKey="plannedHours" name="Planned (h)" fill="#CBD5E1" radius={[4, 4, 0, 0]} />
+                <Bar
+                  dataKey="plannedHours"
+                  name="Planned (h)"
+                  fill="#CBD5E1"
+                  radius={[4, 4, 0, 0]}
+                />
                 <Bar dataKey="hours" name="Actual (h)" fill="#14B8A6" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
