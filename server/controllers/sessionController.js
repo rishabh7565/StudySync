@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import StudySession from '../models/StudySession.js';
 import { assertSubjectOwnership, assertTaskOwnership } from '../utils/ownership.js';
 import { startOfDay } from '../utils/dates.js';
-import { notFound } from '../utils/ApiError.js';
+import { badRequest, notFound } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
 export const listSessions = asyncHandler(async (req, res) => {
@@ -67,6 +67,10 @@ export const createSession = asyncHandler(async (req, res) => {
   const endedAt = req.body.endedAt || new Date();
   const startedAt =
     req.body.startedAt || new Date(endedAt.getTime() - req.body.durationMinutes * 60 * 1000);
+
+  if (startedAt > endedAt) {
+    throw badRequest('Session end must be on or after the start.');
+  }
 
   // Duplicate prevention using client-supplied idempotency key
   if (req.body.clientSessionId) {
