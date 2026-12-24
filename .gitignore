@@ -34,3 +34,13 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+*.pem
+*.key
+*.p12
+*.pfx
+*.token
+*.jks
+.npmrc
+credentials.json
+service-account*.json

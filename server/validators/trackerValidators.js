@@ -1,3 +1,4 @@
+import { patchSchema } from './common.js';
 import { z } from 'zod';
 import { ASSIGNMENT_STATUSES } from '../models/Assignment.js';
 import { EXAM_TYPES } from '../models/Exam.js';
@@ -42,7 +43,7 @@ export const createAssignmentSchema = z.object({
   submissionUrl: safeHttpUrlSchema,
 });
 
-export const updateAssignmentSchema = createAssignmentSchema.partial();
+export const updateAssignmentSchema = patchSchema(createAssignmentSchema);
 
 export const createExamSchema = z.object({
   subjectId: optionalObjectIdSchema,
@@ -59,4 +60,4 @@ export const createExamSchema = z.object({
   syllabusNotes: z.string().trim().max(800).optional().default(''),
 });
 
-export const updateExamSchema = createExamSchema.partial();
+export const updateExamSchema = patchSchema(createExamSchema);

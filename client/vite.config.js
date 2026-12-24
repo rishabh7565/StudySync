@@ -12,18 +12,6 @@ export default defineConfig({
       },
     },
   },
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
-          charts: ['recharts'],
-          motion: ['framer-motion'],
-          markdown: ['react-markdown', 'remark-gfm', 'rehype-sanitize'],
-        },
-      },
-    },
-  },
   test: {
     environment: 'jsdom',
     globals: true,

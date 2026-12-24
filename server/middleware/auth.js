@@ -26,6 +26,9 @@ export const requireAuth = asyncHandler(async (req, _res, next) => {
     throw unauthorized('Account no longer exists.');
   }
 
+  if (payload.version !== user.sessionVersion) {
+    throw unauthorized('Please sign in again.');
+  }
   req.user = user;
   next();
 });

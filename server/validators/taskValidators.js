@@ -1,3 +1,4 @@
+import { patchSchema } from './common.js';
 import { z } from 'zod';
 import { TASK_PRIORITIES, TASK_STATUSES, TASK_TYPES } from '../models/Task.js';
 import { isoDateSchema, optionalObjectIdSchema } from './common.js';
@@ -18,6 +19,6 @@ export const createTaskSchema = z.object({
   status: z.enum(TASK_STATUSES).optional().default('pending'),
 });
 
-export const updateTaskSchema = createTaskSchema.partial().extend({
+export const updateTaskSchema = patchSchema(createTaskSchema).extend({
   missedCount: z.coerce.number().int().min(0).max(20).optional(),
 });

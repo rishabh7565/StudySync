@@ -15,13 +15,16 @@ import { generateStudySchedule } from '../algorithms/scheduler.js';
 import { addDays, startOfWeekMonday, toDateKey } from '../utils/dates.js';
 
 const DEMO_EMAIL = 'demo@studysync.app';
-const DEMO_PASSWORD = 'DemoUser123';
+const DEMO_PASSWORD = process.env.STUDYSYNC_DEMO_PASSWORD;
 
 async function seed() {
-  if (env.isProduction && process.env.ALLOW_SEED_IN_PROD !== 'true') {
-    throw new Error('Refusing to seed in production environment.');
+  if (env.isProduction || !/^mongodb:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/studysync(_test)?$/.test(env.MONGO_URI)) {
+    throw new Error('Seed only a local development or temporary test database.');
   }
 
+  if (!DEMO_PASSWORD || DEMO_PASSWORD.length < 16 || Buffer.byteLength(DEMO_PASSWORD) > 72) {
+    throw new Error('Set STUDYSYNC_DEMO_PASSWORD locally (16 to 72 bytes).');
+  }
   await connectDB(env.MONGO_URI);
   console.log('[Seed] Connected to MongoDB');
 
@@ -441,12 +444,11 @@ Breaking **any one** condition prevents deadlocks (e.g., imposing a global lock 
 
   console.log('[Seed] Demo student account ready:');
   console.log(`  Email:    ${DEMO_EMAIL}`);
-  console.log(`  Password: ${DEMO_PASSWORD}`);
   console.log(`  Subjects: ${subjects.length}, Topics: ${topics.length}, Tasks: ${tasks.length}, Sessions: ${sessionBatch.length}`);
   await disconnectDB();
 }
 
-seed().catch((err) => {
-  console.error('[Seed] Error:', err);
+seed().catch(() => {
+  console.error('[Seed] Check local database and STUDYSYNC_DEMO_PASSWORD configuration.');
   process.exit(1);
 });

@@ -43,3 +43,10 @@ export const optionalIsoDateSchema = z
 export const hexColorSchema = z
   .string()
   .regex(/^#[0-9A-Fa-f]{6}$/, 'Color must be a valid 6-digit hex code');
+
+// PATCH must leave missing fields untouched, even if creation supplies defaults.
+export function patchSchema(schema) {
+  return z.object(Object.fromEntries(Object.entries(schema.shape).map(([name, field]) => [
+    name, z.union([z.undefined(), field]).optional(),
+  ])));
+}

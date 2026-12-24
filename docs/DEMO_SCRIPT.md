@@ -1,7 +1,7 @@
 # StudySync — 5-Minute Live Evaluation Demo Script
 
 Keep two browser windows or tabs ready:
-- **Tab 1:** StudySync live or local app logged into the seeded account (`demo@studysync.app` / `DemoUser123`)
+- **Tab 1:** StudySync live or local app logged into the seeded account (`demo@studysync.app` / `temporary password printed in the local demo terminal`)
 - **Tab 2:** GitHub repo (showing commit history & passing CI workflow) or `docs/ALGORITHM_EXPLANATION.md`
 
 ---
@@ -12,7 +12,7 @@ Keep two browser windows or tabs ready:
 - Highlight that all authentication uses **bcrypt + HTTP-only JWT cookies + double-submit CSRF tokens**, and all data is isolated per student in MongoDB.
 
 ### Minute 0:40 – 1:30 | Personalized Dashboard
-- Log in as `demo@studysync.app` / `DemoUser123`.
+- Log in as `demo@studysync.app` / `temporary password printed in the local demo terminal`.
 - Point out:
   - KPI strip (Subjects, Topics Completed, Total Study Hours, Study Streak)
   - Weekly Productivity chart & Subject Progress chart (all computed from MongoDB aggregations — zero fake numbers)

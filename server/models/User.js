@@ -17,6 +17,7 @@ const userSchema = new mongoose.Schema(
       trim: true,
       match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Please enter a valid email address'],
     },
+    sessionVersion: { type: Number, default: 0 },
     passwordHash: {
       type: String,
       required: [true, 'Password hash is required'],
@@ -55,6 +56,7 @@ const userSchema = new mongoose.Schema(
     toJSON: {
       transform(_doc, ret) {
         delete ret.passwordHash;
+        delete ret.sessionVersion;
         delete ret.__v;
         return ret;
       },

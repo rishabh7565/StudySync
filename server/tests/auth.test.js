@@ -15,6 +15,16 @@ describe('Authentication & Preferences API', () => {
     await clearTestDB();
   });
 
+  it('revokes old session cookies on password change', async () => {
+    const agent = request.agent(app);
+    const { csrfToken, res, payload } = await registerAndLogin(agent);
+    const previous = extractCookie(res.headers['set-cookie'], 'studysync_token');
+    await agent.patch('/api/auth/password').set('X-CSRF-Token', csrfToken)
+      .send({ currentPassword: payload.password, newPassword: payload.password + '2' }).expect(200);
+    await agent.get('/api/auth/me').expect(200);
+    await request(app).get('/api/auth/me').set('Cookie', 'studysync_token=' + previous).expect(401);
+  });
+
   afterAll(async () => {
     await teardownTestDB();
   });

@@ -1,3 +1,4 @@
+import { patchSchema } from './common.js';
 import { z } from 'zod';
 import { hexColorSchema, optionalIsoDateSchema } from './common.js';
 
@@ -29,7 +30,7 @@ export const createSubjectSchema = z.object({
     .default([]),
 });
 
-export const updateSubjectSchema = createSubjectSchema.partial();
+export const updateSubjectSchema = patchSchema(createSubjectSchema);
 
 export const addModuleSchema = z.object({
   name: z

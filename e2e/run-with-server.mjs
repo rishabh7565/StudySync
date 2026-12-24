@@ -21,6 +21,7 @@ try {
   const origin = `http://127.0.0.1:${server.address().port}`;
   Object.assign(process.env, {
     MONGO_URI: uri,
+    STUDYSYNC_DEMO_PASSWORD: randomBytes(24).toString('hex'),
     CLIENT_URL: origin,
     NODE_ENV: 'production',
     JWT_SECRET: randomBytes(48).toString('hex'),
@@ -38,7 +39,9 @@ try {
   if (process.argv.includes('--demo')) {
     const url = origin + '/login';
     console.log('\nStudySync demo ready at ' + url);
-    console.log('Sign in with demo@studysync.app and DemoUser123');
+    if (process.stdout.isTTY) {
+      console.log('Temporary local demo password:', process.env.STUDYSYNC_DEMO_PASSWORD);
+    }
     console.log('This temporary demo resets when you stop it. Press Ctrl+C to close.');
     if (process.platform === 'win32') {
       const open = spawn('explorer.exe', [url], { stdio: 'ignore' });
