@@ -25,7 +25,7 @@ test.describe('StudySync Full-Stack E2E Workflows', () => {
     // 2. Demo login using seeded student account
     await page.goto('/login');
     await page.getByLabel(/email address/i).fill('demo@studysync.app');
-    await page.getByLabel(/^password$/i).fill('DemoUser123');
+    await page.getByLabel(/^password$/i).fill(process.env.STUDYSYNC_DEMO_PASSWORD);
     await page.getByRole('button', { name: /^sign in$/i }).click();
 
     await expect(page).toHaveURL(/\/dashboard/);

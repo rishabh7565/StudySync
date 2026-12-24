@@ -5,7 +5,7 @@ test.use({ timezoneId: 'Asia/Kolkata' });
 test.beforeEach(async ({ page }) => {
   await page.goto('/login');
   await page.getByLabel(/email address/i).fill('demo@studysync.app');
-  await page.getByLabel(/^password$/i).fill('DemoUser123');
+  await page.getByLabel(/^password$/i).fill(process.env.STUDYSYNC_DEMO_PASSWORD);
   await page.getByRole('button', { name: /^sign in$/i }).click();
   await expect(page.getByRole('heading', { name: /welcome back, aarav/i })).toBeVisible();
 });

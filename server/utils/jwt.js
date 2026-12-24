@@ -5,14 +5,14 @@ import env from '../config/env.js';
 export const AUTH_COOKIE_NAME = 'studysync_token';
 export const CSRF_COOKIE_NAME = 'studysync_csrf';
 
-export function signAuthToken(userId) {
-  return jwt.sign({ sub: String(userId) }, env.JWT_SECRET, {
+export function signAuthToken(userId, version) {
+  return jwt.sign({ sub: String(userId), version }, env.JWT_SECRET, {
     expiresIn: env.JWT_EXPIRES_IN,
   });
 }
 
 export function verifyAuthToken(token) {
-  return jwt.verify(token, env.JWT_SECRET);
+  return jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] });
 }
 
 export function generateCsrfToken() {
@@ -30,8 +30,8 @@ function getCookieMaxAgeMs() {
   return amount * 60 * 1000;
 }
 
-export function setAuthCookies(res, userId) {
-  const token = signAuthToken(userId);
+export function setAuthCookies(res, userId, version) {
+  const token = signAuthToken(userId, version);
   const csrfToken = generateCsrfToken();
   const maxAge = getCookieMaxAgeMs();
 

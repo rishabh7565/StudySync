@@ -19,3 +19,7 @@ it('explains the body limit before attempting to save data', async () => {
     .expect(413);
   expect(response.body.message).toContain('1 MB');
 });
+
+it('rejects unrelated origins before authentication', async () => {
+  await request(app).post('/api/auth/login').set('Origin', 'https://untrusted.invalid').send({}).expect(403);
+});

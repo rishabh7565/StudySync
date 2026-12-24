@@ -2,7 +2,7 @@ import env from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
 
 export function notFoundHandler(req, _res, next) {
-  next(new ApiError(404, `Route not found: ${req.method} ${req.originalUrl}`));
+  next(new ApiError(404, `Route not found: ${req.method} ${req.path}`));
 }
 
 export function errorHandler(err, _req, res, _next) {
@@ -52,13 +52,13 @@ export function errorHandler(err, _req, res, _next) {
   }
 
   // Hide unexpected internal details in production
-  if (statusCode === 500 && env.isProduction) {
+  if (statusCode >= 500 && env.isProduction) {
     message = 'Something went wrong on the server. Please try again later.';
     details = null;
   }
 
   if (statusCode >= 500 && !env.isTest) {
-    console.error('[StudySync Error]', err);
+    console.error('[StudySync Error]', statusCode);
   }
 
   const payload = {

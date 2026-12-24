@@ -1,3 +1,4 @@
+import { patchSchema } from './common.js';
 import { z } from 'zod';
 import { optionalObjectIdSchema } from './common.js';
 
@@ -13,4 +14,4 @@ export const createNoteSchema = z.object({
   pinned: z.boolean().optional().default(false),
 });
 
-export const updateNoteSchema = createNoteSchema.partial();
+export const updateNoteSchema = patchSchema(createNoteSchema);

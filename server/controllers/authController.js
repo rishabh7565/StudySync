@@ -42,7 +42,7 @@ export const register = asyncHandler(async (req, res) => {
   });
 
   const preferences = await UserPreference.create({ userId: user._id });
-  const csrfToken = setAuthCookies(res, user._id);
+  const csrfToken = setAuthCookies(res, user._id, user.sessionVersion);
 
   res.status(201).json({
     success: true,
@@ -72,7 +72,7 @@ export const login = asyncHandler(async (req, res) => {
   await user.save();
 
   const preferences = await ensurePreferences(user._id);
-  const csrfToken = setAuthCookies(res, user._id);
+  const csrfToken = setAuthCookies(res, user._id, user.sessionVersion);
 
   res.json({
     success: true,
@@ -139,11 +139,17 @@ export const changePassword = asyncHandler(async (req, res) => {
     throw unauthorized('Current password is incorrect.');
   }
 
-  user.passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
-  await user.save();
+  const passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+  const changed = await User.findOneAndUpdate(
+    { _id: user._id, passwordHash: user.passwordHash },
+    { $set: { passwordHash }, $inc: { sessionVersion: 1 } },
+    { new: true }
+  );
+  if (!changed) throw unauthorized('Please sign in again.');
+  user.sessionVersion = changed.sessionVersion;
 
   // Rotate auth and CSRF cookies after password change
-  const csrfToken = setAuthCookies(res, user._id);
+  const csrfToken = setAuthCookies(res, user._id, user.sessionVersion);
 
   res.json({
     success: true,

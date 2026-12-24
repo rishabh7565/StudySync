@@ -12,6 +12,7 @@ export const registerSchema = z.object({
     .min(8, 'Password must be at least 8 characters')
     .max(72, 'Password cannot exceed 72 characters')
     .regex(/[A-Za-z]/, 'Password must include at least one letter')
+    .refine((value) => Buffer.byteLength(value, 'utf8') <= 72, 'Use at most 72 UTF-8 bytes')
     .regex(/[0-9]/, 'Password must include at least one number'),
   university: z.string().trim().max(120).optional().default(''),
   semester: z.string().trim().max(40).optional().default(''),
@@ -41,13 +42,14 @@ export const changePasswordSchema = z.object({
     .min(8, 'New password must be at least 8 characters')
     .max(72, 'New password cannot exceed 72 characters')
     .regex(/[A-Za-z]/, 'New password must include at least one letter')
+    .refine((value) => Buffer.byteLength(value, 'utf8') <= 72, 'Use at most 72 UTF-8 bytes')
     .regex(/[0-9]/, 'New password must include at least one number'),
 });
 
 export const deleteAccountSchema = z.object({
   password: z.string().min(1, 'Password is required to delete your account'),
   confirmation: z.literal('DELETE', {
-    errorMap: () => ({ message: 'Type DELETE to confirm account deletion' }),
+    error: 'Type DELETE to confirm account deletion',
   }),
 });
 

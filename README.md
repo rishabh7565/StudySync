@@ -13,7 +13,7 @@ Install Node.js with npm (24 recommended) and MongoDB Community Server. Extract 
 
 | Demo email | Demo password |
 | --- | --- |
-| `demo@studysync.app` | `DemoUser123` |
+| `demo@studysync.app` | `temporary password printed in the local demo terminal` |
 
 The demo starts with fictional records for Aarav Sharma. Stop it with **Ctrl+C**. Changes in the temporary database disappear after the demo. For permanent records, use the development setup below.
 
@@ -103,3 +103,9 @@ Follow the [deployment guide](docs/DEPLOYMENT_GUIDE.md) and [submission checklis
 ## Source history
 
 This repository starts with a source import. The supplied archives omitted the original Git history. The first commit imports the original source and the next 14 apply the saved verification changes. The remaining 45 contain further fixes, tests, performance improvements, CI configuration and documentation. The commit log records this work on the saved copies. See [the development record](DEVELOPMENT_LOG.md) for the details.
+
+## Security settings
+
+Use Node 24. The demo runner generates a new password for its temporary local account on every run. For manual local seeding set STUDYSYNC_DEMO_PASSWORD privately (16 or more characters, at most 72 UTF-8 bytes). In Postman use a local, unshared demoPassword variable. Never use a demo account on a live database.
+
+For production, use NODE_ENV=production, an exact HTTPS CLIENT_URL without a trailing slash, secure cookies, a private MONGO_URI and a randomly generated JWT_SECRET. Use one trusted reverse proxy as configured. Existing sessions must sign in again after this update. Password changes invalidate other sessions. Log out clears the current browser cookies.

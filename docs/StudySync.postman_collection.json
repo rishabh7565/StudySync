@@ -64,7 +64,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"demo@studysync.app\",\n  \"password\": \"DemoUser123\"\n}"
+              "raw": "{\n  \"email\": \"demo@studysync.app\",\n  \"password\": \"{{demoPassword}}\"\n}"
             },
             "url": "{{baseUrl}}/auth/login"
           }

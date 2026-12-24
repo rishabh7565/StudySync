@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -29,9 +30,7 @@ const env = {
     'mongodb://127.0.0.1:27017/studysync',
   JWT_SECRET:
     process.env.JWT_SECRET ||
-    (isProduction
-      ? ''
-      : 'studysync-dev-only-secret-change-in-production-min-32-chars'),
+    (isProduction ? '' : randomBytes(32).toString('hex')),
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '7d',
   CLIENT_URLS: parseOrigins(process.env.CLIENT_URL),
   COOKIE_SECURE:
@@ -46,7 +45,19 @@ export function validateEnv() {
   if (isProduction && !process.env.MONGO_URI) {
     missing.push('MONGO_URI');
   }
-  if (!env.JWT_SECRET || env.JWT_SECRET.length < 32) {
+  if (isProduction) {
+    if (!env.COOKIE_SECURE) missing.push('COOKIE_SECURE must be true');
+    if (!process.env.CLIENT_URL || !env.CLIENT_URLS.length || env.CLIENT_URLS.some((value) => {
+      try {
+        const url = new URL(value);
+        return url.protocol !== 'https:' || url.origin !== value;
+      } catch { return true; }
+    })) missing.push('CLIENT_URL (exact HTTPS origins, without trailing slashes)');
+    if (/dev-only|ci-test|test-secret|change[-_ ]?me|replace[-_ ]?me/i.test(env.JWT_SECRET)) {
+      missing.push('JWT_SECRET must be randomly generated for production');
+    }
+  }
+  if (!env.JWT_SECRET || env.JWT_SECRET.trim().length < 32) {
     missing.push('JWT_SECRET (must be at least 32 characters)');
   }
   if (missing.length > 0) {

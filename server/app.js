@@ -7,6 +7,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 
+import { forbidden } from './utils/ApiError.js';
 import env from './config/env.js';
 import { getDBStatus } from './config/db.js';
 import { sanitizeRequest } from './middleware/sanitize.js';
@@ -42,6 +43,8 @@ export function createApp({ mountRoutes } = {}) {
             directives: {
               defaultSrc: ["'self'"],
               scriptSrc: ["'self'"],
+              frameAncestors: ["'none'"],
+              baseUri: ["'none'"],
               styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
               fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
               imgSrc: ["'self'", 'data:', 'blob:'],
@@ -58,7 +61,7 @@ export function createApp({ mountRoutes } = {}) {
         // Allow same-origin requests, curl, Postman, and Supertest (no Origin header)
         if (!origin) return callback(null, true);
         if (env.CLIENT_URLS.includes(origin)) return callback(null, true);
-        return callback(new Error(`Origin ${origin} is not allowed by CORS`));
+        return callback(forbidden('Request origin is not permitted.'));
       },
       credentials: true,
       allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
@@ -67,7 +70,7 @@ export function createApp({ mountRoutes } = {}) {
   );
 
   if (!env.isTest) {
-    app.use(morgan(env.isProduction ? 'combined' : 'dev'));
+    app.use(morgan(':method :status :response-time ms'));
   }
 
   app.use(express.json({ limit: '1mb' }));

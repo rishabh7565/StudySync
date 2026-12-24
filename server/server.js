@@ -15,8 +15,8 @@ async function startServer() {
     server = app.listen(env.PORT, () => {
       console.log(`[StudySync] Server running in ${env.NODE_ENV} mode on port ${env.PORT}`);
     });
-  } catch (error) {
-    console.error('[StudySync] Failed to start server:', error.message);
+  } catch {
+    console.error('[StudySync] Startup failed. Check server settings and database connectivity.');
     process.exit(1);
   }
 }
