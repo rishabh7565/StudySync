@@ -114,7 +114,7 @@ export default function TimerPage() {
             Pomodoro Study Timer
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Recovers automatically after refresh. Completed focus sessions save to MongoDB.
+            The timer survives a refresh. Completed focus sessions appear in your study history.
           </p>
         </div>
         <button type="button" onClick={() => setManualOpen(true)} className="btn-secondary">

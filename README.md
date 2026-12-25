@@ -1,11 +1,16 @@
 # StudySync
 
-**Live deployment** · Pending verification  
-**GitHub destination** · [rishabh7565/StudySync](https://github.com/rishabh7565/StudySync)
+[**Try the live planner**](https://rishabh7565.github.io/studysync/) · [How scheduling works](docs/ALGORITHM_EXPLANATION.md) · [Run the MERN app](#keep-your-own-data)
 
 StudySync turns a student's backlog into a weekly study plan. It uses deadlines, exams, syllabus progress, difficulty, user priority and missed sessions to decide what should come first. Each block shows how it earned its score.
 
 ![StudySync dashboard showing the weekly chart, study schedule and deadlines](docs/screenshots/dashboard-light.png)
+
+## Try it in your browser
+
+Open the [interactive demo](https://rishabh7565.github.io/studysync/), add a backlog item and choose **Smart Scheduler → Regenerate Plan**. Mark a study block complete, then check **Analytics**. Use **Reset demo** to restore the sample student.
+
+The demo runs the React interface, scheduling algorithm and analytics on your device. It uses fictional records and keeps edits in local storage. Avoid sensitive notes. Sign-in and cross-device storage require the full Express and MongoDB deployment. See the [standalone build instructions](client/demo/README.md).
 
 ## Run a demo on Windows
 
@@ -98,7 +103,7 @@ Tests clear the dedicated local test database. Reserve `studysync_test` and `stu
 
 [Project synopsis](docs/PROJECT_SYNOPSIS.md) · [Report](docs/PROJECT_REPORT.md) · [English and Hinglish walkthrough](docs/PROJECT_EXPLANATION.md) · [55 viva questions](docs/VIVA_QUESTIONS.md) · [Five-minute demo](docs/DEMO_SCRIPT.md)
 
-Follow the [deployment guide](docs/DEPLOYMENT_GUIDE.md) and [submission checklist](docs/SUBMISSION_CHECKLIST.md). Verify the GitHub destination and add the live deployment link above before submitting.
+Follow the [deployment guide](docs/DEPLOYMENT_GUIDE.md) and [submission checklist](docs/SUBMISSION_CHECKLIST.md). The link above opens the standalone demo. Check the requirements for a server-backed submission separately.
 
 ## Source history
 

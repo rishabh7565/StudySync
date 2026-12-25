@@ -134,7 +134,7 @@ export default function AnalyticsPage() {
             Analytics &amp; Reports
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Live metrics computed with MongoDB aggregation pipelines across {report.range.days}{' '}
+            Study activity across {report.range.days}{' '}
             days.
           </p>
         </div>

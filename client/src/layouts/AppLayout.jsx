@@ -40,6 +40,8 @@ const NAV_ITEMS = [
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
+const isDemo = import.meta.env.MODE === 'demo';
+
 export default function AppLayout() {
   const { user, preferences, logout, updatePreferences } = useAuth();
   const { resolvedTheme, toggleTheme } = useTheme();
@@ -206,9 +208,9 @@ export default function AppLayout() {
           {(isMobile || !collapsed) && (
             <button
               type="button"
-              onClick={handleLogout}
-              title="Log out"
-              aria-label="Log out"
+              onClick={isDemo ? () => window.location.assign('../') : handleLogout}
+              title={isDemo ? 'Exit demo' : 'Log out'}
+              aria-label={isDemo ? 'Exit demo' : 'Log out'}
               className="rounded-md p-1.5 text-slate-400 transition hover:bg-slate-200 hover:text-red-600 dark:hover:bg-slate-700 dark:hover:text-red-400"
             >
               <LogOut className="h-4 w-4" />
@@ -223,6 +225,14 @@ export default function AppLayout() {
     <div className="flex min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100">
       <a
         href="#study-content"
+        onClick={
+          isDemo
+            ? (event) => {
+                event.preventDefault();
+                document.getElementById('study-content')?.focus();
+              }
+            : undefined
+        }
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-white focus:p-3 focus:text-brand-700"
       >
         Skip to study content
@@ -386,6 +396,29 @@ export default function AppLayout() {
           tabIndex={-1}
           className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6"
         >
+          {isDemo && (
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-brand-50 px-4 py-3 text-xs text-brand-800 dark:bg-slate-800 dark:text-brand-100">
+              <span>
+                <strong>Interactive demo</strong> · Sample data and edits stay in this browser.
+                Avoid sensitive notes.
+              </span>
+              <button
+                className="font-semibold underline"
+                onClick={() => {
+                  if (
+                    !window.confirm('Reset the demo? Your changes on this browser will be cleared.')
+                  )
+                    return;
+                  localStorage.removeItem('studysync.sample.v1');
+                  localStorage.removeItem('studysync_timer_v2_' + user._id);
+                  window.location.replace('./#/dashboard');
+                  window.location.reload();
+                }}
+              >
+                Reset demo
+              </button>
+            </div>
+          )}
           <motion.div
             key={location.pathname}
             initial={{ opacity: 0, y: 6 }}

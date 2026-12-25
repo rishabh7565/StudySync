@@ -171,7 +171,7 @@ export default function NotesPage() {
         </button>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Sidebar list */}
         <aside className="card flex flex-col p-3.5 lg:col-span-4">
           <div className="space-y-2.5">

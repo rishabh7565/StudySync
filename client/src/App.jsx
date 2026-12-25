@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import ErrorBoundary from './components/ui/ErrorBoundary.jsx';
 import { ThemeProvider } from './context/ThemeProvider.jsx';
 import { ToastProvider } from './context/ToastProvider.jsx';
@@ -23,22 +23,30 @@ import NotesPage from './pages/NotesPage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
+const demo = import.meta.env.MODE === 'demo';
+const Router = demo ? HashRouter : BrowserRouter;
+
 export default function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider>
         <ToastProvider>
           <AuthProvider>
-            <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+            <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
               <Routes>
-                <Route path="/" element={<LandingPage />} />
+                <Route
+                  path="/"
+                  element={demo ? <Navigate to="/dashboard" replace /> : <LandingPage />}
+                />
 
-                <Route element={<GuestRoute />}>
-                  <Route element={<AuthLayout />}>
-                    <Route path="/login" element={<LoginPage />} />
-                    <Route path="/register" element={<RegisterPage />} />
+                {!demo && (
+                  <Route element={<GuestRoute />}>
+                    <Route element={<AuthLayout />}>
+                      <Route path="/login" element={<LoginPage />} />
+                      <Route path="/register" element={<RegisterPage />} />
+                    </Route>
                   </Route>
-                </Route>
+                )}
 
                 <Route element={<ProtectedRoute />}>
                   <Route
@@ -61,9 +69,12 @@ export default function App() {
                   </Route>
                 </Route>
 
-                <Route path="*" element={<NotFoundPage />} />
+                <Route
+                  path="*"
+                  element={demo ? <Navigate to="/dashboard" replace /> : <NotFoundPage />}
+                />
               </Routes>
-            </BrowserRouter>
+            </Router>
           </AuthProvider>
         </ToastProvider>
       </ThemeProvider>

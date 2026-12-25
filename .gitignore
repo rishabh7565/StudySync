@@ -13,6 +13,7 @@ server/.env
 # Production builds
 dist/
 client/dist/
+client/dist-demo/
 build/
 
 # Logs

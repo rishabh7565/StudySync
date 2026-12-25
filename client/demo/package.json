@@ -1,0 +1,9 @@
+{
+  "name": "studysync-browser-demo",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "mingo": "7.2.8",
+    "zod": "4.6.7"
+  }
+}

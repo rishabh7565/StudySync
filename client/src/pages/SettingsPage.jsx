@@ -11,7 +11,12 @@ export default function SettingsPage() {
   const toast = useToast();
   const navigate = useNavigate();
 
-  const [profile, setProfile] = useState({ name: '', university: '', semester: '', bio: '' });
+  const [profile, setProfile] = useState({
+    name: '',
+    university: '',
+    semester: '',
+    bio: '',
+  });
   const [prefs, setPrefs] = useState({
     dailyGoalMinutes: 240,
     preferredStartHour: 9,
@@ -22,8 +27,14 @@ export default function SettingsPage() {
     notifications: { deadlines: true, dailySummary: true, sound: true },
     pomodoro: { focusMinutes: 25, shortBreakMinutes: 5, longBreakMinutes: 15 },
   });
-  const [passwords, setPasswords] = useState({ currentPassword: '', newPassword: '' });
-  const [deleteForm, setDeleteForm] = useState({ password: '', confirmation: '' });
+  const [passwords, setPasswords] = useState({
+    currentPassword: '',
+    newPassword: '',
+  });
+  const [deleteForm, setDeleteForm] = useState({
+    password: '',
+    confirmation: '',
+  });
 
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingPrefs, setSavingPrefs] = useState(false);
@@ -143,78 +154,83 @@ export default function SettingsPage() {
           Settings
         </h2>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Manage your profile, study hours, appearance, notifications, and account security.
+          {import.meta.env.MODE === 'demo'
+            ? 'Adjust your study hours, appearance and reminders on this device.'
+            : 'Manage your profile, study hours, appearance, notifications, and account security.'}
         </p>
       </div>
 
-      {/* Profile */}
-      <form onSubmit={handleSaveProfile} className="card space-y-4 p-5">
-        <div className="flex items-center gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
-          <User className="h-4 w-4 text-brand-600" />
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Student Profile</h3>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+      {import.meta.env.MODE !== 'demo' && (
+        <form onSubmit={handleSaveProfile} className="card space-y-4 p-5">
+          <div className="flex items-center gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
+            <User className="h-4 w-4 text-brand-600" />
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+              Student Profile
+            </h3>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="prof-name" className="label">
+                Full name
+              </label>
+              <input
+                id="prof-name"
+                type="text"
+                required
+                value={profile.name}
+                onChange={(e) => setProfile((p) => ({ ...p, name: e.target.value }))}
+                className="input-field"
+              />
+            </div>
+            <div>
+              <label className="label">Email</label>
+              <input type="email" disabled value={user?.email || ''} className="input-field" />
+            </div>
+            <div>
+              <label htmlFor="prof-uni" className="label">
+                College / University
+              </label>
+              <input
+                id="prof-uni"
+                type="text"
+                value={profile.university}
+                onChange={(e) => setProfile((p) => ({ ...p, university: e.target.value }))}
+                className="input-field"
+              />
+            </div>
+            <div>
+              <label htmlFor="prof-sem" className="label">
+                Semester
+              </label>
+              <input
+                id="prof-sem"
+                type="text"
+                value={profile.semester}
+                onChange={(e) => setProfile((p) => ({ ...p, semester: e.target.value }))}
+                className="input-field"
+              />
+            </div>
+          </div>
           <div>
-            <label htmlFor="prof-name" className="label">
-              Full name
+            <label htmlFor="prof-bio" className="label">
+              Bio
             </label>
-            <input
-              id="prof-name"
-              type="text"
-              required
-              value={profile.name}
-              onChange={(e) => setProfile((p) => ({ ...p, name: e.target.value }))}
+            <textarea
+              id="prof-bio"
+              rows={2}
+              value={profile.bio}
+              onChange={(e) => setProfile((p) => ({ ...p, bio: e.target.value }))}
               className="input-field"
             />
           </div>
-          <div>
-            <label className="label">Email</label>
-            <input type="email" disabled value={user?.email || ''} className="input-field" />
+          <div className="flex justify-end">
+            <button type="submit" disabled={savingProfile} className="btn-primary">
+              <Save className="h-4 w-4" />
+              {savingProfile ? 'Saving...' : 'Save Profile'}
+            </button>
           </div>
-          <div>
-            <label htmlFor="prof-uni" className="label">
-              College / University
-            </label>
-            <input
-              id="prof-uni"
-              type="text"
-              value={profile.university}
-              onChange={(e) => setProfile((p) => ({ ...p, university: e.target.value }))}
-              className="input-field"
-            />
-          </div>
-          <div>
-            <label htmlFor="prof-sem" className="label">
-              Semester
-            </label>
-            <input
-              id="prof-sem"
-              type="text"
-              value={profile.semester}
-              onChange={(e) => setProfile((p) => ({ ...p, semester: e.target.value }))}
-              className="input-field"
-            />
-          </div>
-        </div>
-        <div>
-          <label htmlFor="prof-bio" className="label">
-            Bio
-          </label>
-          <textarea
-            id="prof-bio"
-            rows={2}
-            value={profile.bio}
-            onChange={(e) => setProfile((p) => ({ ...p, bio: e.target.value }))}
-            className="input-field"
-          />
-        </div>
-        <div className="flex justify-end">
-          <button type="submit" disabled={savingProfile} className="btn-primary">
-            <Save className="h-4 w-4" />
-            {savingProfile ? 'Saving...' : 'Save Profile'}
-          </button>
-        </div>
-      </form>
+        </form>
+      )}
 
       {/* Study & UI Preferences */}
       <form onSubmit={handleSavePrefs} className="card space-y-4 p-5">
@@ -329,7 +345,10 @@ export default function SettingsPage() {
                 onChange={(e) =>
                   setPrefs((p) => ({
                     ...p,
-                    notifications: { ...p.notifications, [key]: e.target.checked },
+                    notifications: {
+                      ...p.notifications,
+                      [key]: e.target.checked,
+                    },
                   }))
                 }
               />
@@ -346,88 +365,98 @@ export default function SettingsPage() {
         </div>
       </form>
 
-      {/* Change Password */}
-      <form onSubmit={handlePasswordChange} className="card space-y-4 p-5">
-        <div className="flex items-center gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
-          <Shield className="h-4 w-4 text-brand-600" />
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Change Password</h3>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="pw-curr" className="label">
-              Current password
-            </label>
-            <input
-              id="pw-curr"
-              type="password"
-              required
-              value={passwords.currentPassword}
-              onChange={(e) => setPasswords((p) => ({ ...p, currentPassword: e.target.value }))}
-              className="input-field"
-            />
-          </div>
-          <div>
-            <label htmlFor="pw-new" className="label">
-              New password
-            </label>
-            <input
-              id="pw-new"
-              type="password"
-              required
-              minLength={8}
-              placeholder="Min 8 chars, letters + numbers"
-              value={passwords.newPassword}
-              onChange={(e) => setPasswords((p) => ({ ...p, newPassword: e.target.value }))}
-              className="input-field"
-            />
-          </div>
-        </div>
-        <div className="flex justify-end">
-          <button type="submit" disabled={savingPw} className="btn-secondary">
-            {savingPw ? 'Updating...' : 'Update Password'}
-          </button>
-        </div>
-      </form>
+      {import.meta.env.MODE !== 'demo' && (
+        <>
+          <form onSubmit={handlePasswordChange} className="card space-y-4 p-5">
+            <div className="flex items-center gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
+              <Shield className="h-4 w-4 text-brand-600" />
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                Change Password
+              </h3>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="pw-curr" className="label">
+                  Current password
+                </label>
+                <input
+                  id="pw-curr"
+                  type="password"
+                  required
+                  value={passwords.currentPassword}
+                  onChange={(e) =>
+                    setPasswords((p) => ({
+                      ...p,
+                      currentPassword: e.target.value,
+                    }))
+                  }
+                  className="input-field"
+                />
+              </div>
+              <div>
+                <label htmlFor="pw-new" className="label">
+                  New password
+                </label>
+                <input
+                  id="pw-new"
+                  type="password"
+                  required
+                  minLength={8}
+                  placeholder="Min 8 chars, letters + numbers"
+                  value={passwords.newPassword}
+                  onChange={(e) => setPasswords((p) => ({ ...p, newPassword: e.target.value }))}
+                  className="input-field"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end">
+              <button type="submit" disabled={savingPw} className="btn-secondary">
+                {savingPw ? 'Updating...' : 'Update Password'}
+              </button>
+            </div>
+          </form>
 
-      {/* Danger Zone */}
-      <form
-        onSubmit={handleDeleteAccount}
-        className="rounded-xl border border-red-200 bg-red-50/40 p-5 dark:border-red-900/60 dark:bg-red-950/20"
-      >
-        <div className="mb-3 flex items-center gap-2">
-          <Trash2 className="h-4 w-4 text-red-600 dark:text-red-400" />
-          <h3 className="text-sm font-semibold text-red-700 dark:text-red-300">
-            Delete Account
-          </h3>
-        </div>
-        <p className="text-xs text-slate-600 dark:text-slate-300">
-          Permanently deletes your account and all subjects, topics, backlogs, study sessions,
-          schedules, assignments, exams, and notes.
-        </p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <input
-            type="password"
-            required
-            placeholder="Confirm password"
-            value={deleteForm.password}
-            onChange={(e) => setDeleteForm((d) => ({ ...d, password: e.target.value }))}
-            className="input-field"
-          />
-          <input
-            type="text"
-            required
-            placeholder="Type DELETE to confirm"
-            value={deleteForm.confirmation}
-            onChange={(e) => setDeleteForm((d) => ({ ...d, confirmation: e.target.value }))}
-            className="input-field font-mono"
-          />
-        </div>
-        <div className="mt-4 flex justify-end">
-          <button type="submit" disabled={deleting} className="btn-danger">
-            {deleting ? 'Deleting...' : 'Permanently Delete Account'}
-          </button>
-        </div>
-      </form>
+          {/* Danger Zone */}
+          <form
+            onSubmit={handleDeleteAccount}
+            className="rounded-xl border border-red-200 bg-red-50/40 p-5 dark:border-red-900/60 dark:bg-red-950/20"
+          >
+            <div className="mb-3 flex items-center gap-2">
+              <Trash2 className="h-4 w-4 text-red-600 dark:text-red-400" />
+              <h3 className="text-sm font-semibold text-red-700 dark:text-red-300">
+                Delete Account
+              </h3>
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-300">
+              Permanently deletes your account and all subjects, topics, backlogs, study sessions,
+              schedules, assignments, exams, and notes.
+            </p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <input
+                type="password"
+                required
+                placeholder="Confirm password"
+                value={deleteForm.password}
+                onChange={(e) => setDeleteForm((d) => ({ ...d, password: e.target.value }))}
+                className="input-field"
+              />
+              <input
+                type="text"
+                required
+                placeholder="Type DELETE to confirm"
+                value={deleteForm.confirmation}
+                onChange={(e) => setDeleteForm((d) => ({ ...d, confirmation: e.target.value }))}
+                className="input-field font-mono"
+              />
+            </div>
+            <div className="mt-4 flex justify-end">
+              <button type="submit" disabled={deleting} className="btn-danger">
+                {deleting ? 'Deleting...' : 'Permanently Delete Account'}
+              </button>
+            </div>
+          </form>
+        </>
+      )}
     </div>
   );
 }

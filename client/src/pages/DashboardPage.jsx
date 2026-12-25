@@ -179,7 +179,7 @@ export default function DashboardPage() {
       </section>
 
       {/* Main row: Weekly chart + Today's schedule */}
-      <section className="grid gap-4 lg:grid-cols-3">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="card p-5 lg:col-span-2">
           <div className="mb-4 flex items-center justify-between">
             <div>
@@ -290,7 +290,7 @@ export default function DashboardPage() {
       </section>
 
       {/* Secondary row: Subject progress + Deadlines + Recent activity */}
-      <section className="grid gap-4 lg:grid-cols-3">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Subject-wise progress */}
         <div className="card p-5">
           <div className="mb-4 flex items-center justify-between">
