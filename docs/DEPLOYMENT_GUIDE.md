@@ -1,32 +1,26 @@
-# Publish StudySync
+# Host StudySync with sign-in and sync
 
-Deploy Express and the built React client together. This keeps the web interface, authentication cookies and API on one origin. A public deployment requires a GitHub repository, a hosted MongoDB database and a web service.
+The [public demo](https://rishabh7565.github.io/studysync/) saves sample data in one browser. For accounts that work across devices, deploy React and the Express API on a single Render web service backed by MongoDB. Each installation has its own accounts. Changes made in the demo stay there.
 
-## 1. Verify the original Git folder
+## 1. Prepare a database
 
-The prepared release includes its own Git repository. Keep the hidden `.git` folder and extract into a new location. The two earlier source archives omit the original Git history. Keep any separate Windows repository intact. Run the following checks inside the prepared StudySync folder.
+Use a dedicated Atlas project for StudySync. Create a database user with `readWrite` limited to the `studysync` database and restrict that user to the intended cluster. Save the driver connection string privately. Include the database name in the path before the query string and URL-encode any special characters in the credentials. Never add the string to GitHub, screenshots or client-side variables.
 
-```sh
-git status --short
-git branch --show-current
-git remote -v
-git rev-list --count HEAD
-git log --oneline -60
-```
+[Atlas database users](https://www.mongodb.com/docs/atlas/security-add-mongodb-users/) · [Atlas network access](https://www.mongodb.com/docs/atlas/security/ip-access-list/)
 
-Review changes, including untracked files. Keep passwords, connection strings and real environment files out of commits. Use `git add -p` for tracked changes and stage new files by name. Review `git diff --cached` before committing each coherent change. A planned commit count is separate from the number of commits actually made. If the history falls short, continue with substantive improvements, tests and documentation. Avoid artificial splits and empty commits.
+## 2. Deploy the web service
 
-If no remote exists, create an empty [GitHub repository](https://github.com/new), copy its HTTPS URL and use `git remote add origin YOUR_REPOSITORY_URL`. If origin already exists, verify it points to the intended repository. For a main branch use `git push -u origin main`. Wait for GitHub Actions to finish, inspect the results and verify the published history.
+[Open the StudySync Blueprint on Render](https://render.com/deploy?repo=https://github.com/rishabh7565/StudySync) and review the repository, branch, region and plan before applying. The [Blueprint](../render.yaml) requests a free web service in Singapore. Check plan availability and costs in your workspace. If you already have a service, update it instead of creating a duplicate.
 
-## 2. Connect MongoDB Atlas
+For a new Blueprint, enter the connection string in the private `MONGO_URI` field. Render generates `JWT_SECRET` and provides the service address in [RENDER_EXTERNAL_URL](https://render.com/docs/environment-variables). Leave `CLIENT_URL` unset for the default Render address. If you use a custom domain, set `CLIENT_URL` to that exact HTTPS origin without a path or trailing slash. This overrides the default. For existing services, check the current environment values in the dashboard.
 
-Create a hosted cluster and a separate database user with read/write access limited to the `studysync` database. Save the driver URI privately with the database name and correctly escaped credentials. Configure Atlas network access for the outbound ranges of the actual web service. Keep the access list limited to the required addresses. If the first build starts before those addresses are known, update the Atlas list and redeploy.
+## 3. Allow the service to reach Atlas
 
-[Atlas users](https://www.mongodb.com/docs/atlas/security-add-mongodb-users/) · [Atlas IP access](https://www.mongodb.com/docs/atlas/security/ip-access-list/) · [Render outbound addresses](https://render.com/docs/outbound-ip-addresses)
+Find the service's [outbound IP ranges](https://render.com/docs/outbound-ip-addresses) on Render. Add those ranges to the Atlas project access list. Regional ranges are shared, and the list applies to every cluster in the project. Avoid opening access to all IPs. If the first launch failed while access was pending, redeploy after the entries take effect.
 
-## 3. Deploy the repository on Render
+### Manual configuration
 
-Use the root [Blueprint](../render.yaml) or configure a Node web service using the same settings. Check plan and region availability before applying. The Blueprint uses a generated JWT secret. Supply the MongoDB URI and the final public HTTPS origin as private service configuration. If the URL is allocated during creation, correct CLIENT_URL afterwards and redeploy.
+For a manual deployment, use the same build and start commands as the Blueprint. Keep the React API path at `/api`. Never run the demo or seed commands on a public service.
 
 | Setting | Value |
 | --- | --- |
@@ -35,16 +29,15 @@ Use the root [Blueprint](../render.yaml) or configure a Node web service using t
 | Health | `/api/health` |
 | NODE_ENV | `production` |
 | MONGO_URI | Private Atlas driver URI |
-| CLIENT_URL | Exact HTTPS origin without a final slash or path |
+| CLIENT_URL | Exact HTTPS origin for a custom domain or non-Render host |
 | JWT_SECRET | Generated secret, at least 32 characters |
 | COOKIE_SECURE / COOKIE_SAME_SITE | `true` / `lax` |
 
-Keep the client API path at its default `/api`. Keep the temporary demo and seed commands out of production. See the [Render Blueprint reference](https://render.com/docs/blueprint-spec).
+## 4. Check the live app
 
-## 4. Verify and submit
+- Visit `/api/health` on the deployed service. Look for HTTP 200 and a connected database.
+- Register a test account and add a subject and a task. Generate a schedule and refresh the page.
+- Sign in to the same account from a separate browser profile and confirm that the saved task is visible. Sign out and check that the dashboard requires sign-in again.
+- Test a direct link to `/scheduler` and check the mobile menu. Only share the full app link once these checks pass.
 
-- [ ] Open the public homepage in a private browser window and check that `/api/health` returns HTTP 200 and a connected database.
-- [ ] Register a new account, add a subject and task, generate a schedule, reload the page, sign out and sign back in.
-- [ ] Verify direct links such as `/scheduler` and check the mobile menu.
-- [ ] Put the verified live URL and repository URL at the top of README.md and push that documentation change.
-- [ ] Review the published commit count and history on the default branch, then submit both links to the evaluator.
+If the health check fails, check database permissions, the database name, the network access list and the service environment. Avoid printing credentials in logs.

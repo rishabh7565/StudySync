@@ -14,6 +14,13 @@ const NODE_ENV = process.env.NODE_ENV || 'development';
 const isProduction = NODE_ENV === 'production';
 const isTest = NODE_ENV === 'test';
 
+// Render assigns this origin when it provisions the web service. Never infer
+// trusted origins from a request's Host or forwarded headers.
+const renderUrl = isProduction && process.env.RENDER === 'true'
+  ? process.env.RENDER_EXTERNAL_URL
+  : undefined;
+const clientUrl = process.env.CLIENT_URL ?? renderUrl;
+
 const parseOrigins = (raw) =>
   String(raw || 'http://localhost:5173')
     .split(',')
@@ -32,7 +39,7 @@ const env = {
     process.env.JWT_SECRET ||
     (isProduction ? '' : randomBytes(32).toString('hex')),
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '7d',
-  CLIENT_URLS: parseOrigins(process.env.CLIENT_URL),
+  CLIENT_URLS: parseOrigins(clientUrl),
   COOKIE_SECURE:
     process.env.COOKIE_SECURE !== undefined
       ? process.env.COOKIE_SECURE === 'true'
@@ -47,7 +54,7 @@ export function validateEnv() {
   }
   if (isProduction) {
     if (!env.COOKIE_SECURE) missing.push('COOKIE_SECURE must be true');
-    if (!process.env.CLIENT_URL || !env.CLIENT_URLS.length || env.CLIENT_URLS.some((value) => {
+    if (!clientUrl || !env.CLIENT_URLS.length || env.CLIENT_URLS.some((value) => {
       try {
         const url = new URL(value);
         return url.protocol !== 'https:' || url.origin !== value;

@@ -12,6 +12,10 @@ Open the [interactive demo](https://rishabh7565.github.io/studysync/), add a bac
 
 The demo runs the React interface, scheduling algorithm and analytics on your device. It uses fictional records and keeps edits in local storage. Avoid sensitive notes. Sign-in and cross-device storage require the full Express and MongoDB deployment. See the [standalone build instructions](client/demo/README.md).
 
+## Host your own planner
+
+For personal accounts, follow the [deployment guide](docs/DEPLOYMENT_GUIDE.md) to set up a MongoDB database, then [open the Render Blueprint](https://render.com/deploy?repo=https://github.com/rishabh7565/StudySync). Enter the database connection string only in Render's private `MONGO_URI` field. The Blueprint generates the signing secret and StudySync uses the HTTPS address Render assigns.
+
 ## Run a demo on Windows
 
 Install Node.js with npm (24 recommended) and MongoDB Community Server. Extract the entire project. Double-click **START-DEMO.cmd** in the folder containing this README. The first start downloads dependencies, builds React, starts a temporary local MongoDB instance and opens a browser. If the browser stays closed, open the URL printed in the terminal.
