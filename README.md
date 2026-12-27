@@ -52,6 +52,12 @@ If MongoDB is installed outside the usual Windows Server 7.0, 8.0 or 9.0 folders
 4. Run `npm run dev`. Open [localhost:5173](http://localhost:5173) and register a student. The [API health check](http://localhost:5000/api/health) should show a connected database.
 5. Optional for a private development database only, `npm run seed` resets the demo account and its associated records. Leave it off on public services.
 
+## Troubleshooting local startup
+
+- If the API health check reports a disconnected database, confirm MongoDB is running and that the connection string in `.env` points to the intended local database. Restart the development server after changing environment variables.
+- If the browser cannot open `localhost:5173`, check the Vite terminal for its actual listening URL; an occupied port may cause Vite to select another port.
+- If the standalone demo and signed-in app show different records, this is expected: the demo uses browser-local storage and does not synchronize with MongoDB. Export or record important demo data before resetting it.
+
 ## Try a short workflow
 
 1. Open **Subjects**. Add a course, then add a topic and mark it done to see the completion percentage change.
