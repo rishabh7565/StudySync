@@ -6,6 +6,14 @@ StudySync turns a student's backlog into a weekly study plan. It uses deadlines,
 
 ![StudySync dashboard showing the weekly chart, study schedule and deadlines](docs/screenshots/dashboard-light.png)
 
+## Mobile walkthrough
+
+[<img src="docs/demo/preview.jpg" width="190" alt="Add a backlog task and generate a weekly plan on a phone">](https://raw.githubusercontent.com/rishabh7565/StudySync/main/docs/demo/walkthrough.mp4)
+
+**[▶ Watch the 17-second demo](https://raw.githubusercontent.com/rishabh7565/StudySync/main/docs/demo/walkthrough.mp4)** · [Changelog](CHANGELOG.md)
+
+Add a backlog task and generate a weekly plan on a phone. The recording uses sample data.
+
 ## Use the live app
 
 [Create an account](https://studysync-k3sg.onrender.com/register) or [sign in](https://studysync-k3sg.onrender.com/login) to save work across devices. The free web service can take about a minute to wake up after inactivity. For a quick walkthrough, use the demo below.
