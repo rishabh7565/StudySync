@@ -58,6 +58,10 @@ If MongoDB is installed outside the usual Windows Server 7.0, 8.0 or 9.0 folders
 - If the browser cannot open `localhost:5173`, check the Vite terminal for its actual listening URL; an occupied port may cause Vite to select another port.
 - If the standalone demo and signed-in app show different records, this is expected: the demo uses browser-local storage and does not synchronize with MongoDB. Export or record important demo data before resetting it.
 
+### Before reporting a scheduling issue
+
+Record the selected week, daily study limit, task duration, deadline and any locked sessions. Regenerate the plan and compare scheduled minutes with the available capacity; include any overflow items in the report. Use fictional task names and omit account details or credentials from screenshots.
+
 ## Try a short workflow
 
 1. Open **Subjects**. Add a course, then add a topic and mark it done to see the completion percentage change.
