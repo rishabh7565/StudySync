@@ -71,3 +71,13 @@ jobs:
 
       - name: Build production client
         run: npm run build
+
+      - name: Build standalone sample app
+        run: |
+          npm --prefix client/demo ci
+          npm --prefix client run build:demo
+
+      - name: Test signed-out mobile planning in Chromium
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test --config playwright.demo.config.js
