@@ -1,5 +1,7 @@
 # StudySync
 
+[![Automated checks](https://github.com/rishabh7565/StudySync/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rishabh7565/StudySync/actions/workflows/ci.yml) · [Contribute](CONTRIBUTING.md)
+
 [**Open the live MERN app**](https://studysync-k3sg.onrender.com/) · [Try the demo without signing in](https://rishabh7565.github.io/studysync/) · [How scheduling works](docs/ALGORITHM_EXPLANATION.md) · [Run the MERN app](#keep-your-own-data)
 
 StudySync turns a student's backlog into a weekly study plan. It uses deadlines, exams, syllabus progress, difficulty, user priority and missed sessions to decide what should come first. Each block shows how it earned its score.
@@ -140,3 +142,20 @@ This repository starts with a source import. The supplied archives omitted the o
 Use Node 24. The demo runner generates a new password for its temporary local account on every run. For manual local seeding set STUDYSYNC_DEMO_PASSWORD privately (16 or more characters, at most 72 UTF-8 bytes). In Postman use a local, unshared demoPassword variable. Never use a demo account on a live database.
 
 For production, use NODE_ENV=production, an exact HTTPS CLIENT_URL without a trailing slash, secure cookies, a private MONGO_URI and a randomly generated JWT_SECRET. Use one trusted reverse proxy as configured. Existing sessions must sign in again after this update. Password changes invalidate other sessions. Log out clears the current browser cookies.
+
+## How the data moves
+
+```mermaid
+flowchart TD
+  A[React planner] --> B{Build mode}
+  B -->|Regular| C[Express API]
+  C --> D[MongoDB]
+  B -->|Demo| E[Local adapter]
+  E --> F[Browser storage]
+```
+
+The guest build keeps edits in the current browser. The regular build uses the authenticated API.
+
+## Automated checks
+
+Open the [latest workflow](https://github.com/rishabh7565/StudySync/actions/workflows/ci.yml) and expand the test steps for coverage summaries. Coverage measures the code exercised by the tests. It does not guarantee correctness. Dependabot checks dependencies weekly. Review changes before merging.

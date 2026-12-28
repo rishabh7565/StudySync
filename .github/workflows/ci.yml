@@ -64,10 +64,10 @@ jobs:
         run: npm run lint
 
       - name: Run backend tests
-        run: npm --prefix server test
+        run: npm --prefix server test -- --coverage
 
       - name: Run frontend tests
-        run: npm --prefix client test
+        run: npm --prefix client test -- --coverage
 
       - name: Build production client
         run: npm run build

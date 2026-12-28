@@ -1,0 +1,23 @@
+name: Reproducible bug
+description: Report unexpected behavior using sample data
+body:
+  - type: markdown
+    attributes:
+      value: Do not post passwords, private records or security reports in this public form.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the selected week, time zone, available hours and any locked slots. Use the local sample planner for reproduction.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Operating system, browser or runtime, and version
